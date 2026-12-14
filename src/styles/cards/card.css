@@ -47,6 +47,13 @@
   box-sizing: border-box;
 }
 
+/* Фолбэк: первая буква слова (рендерит renderCardImage) */
+.card__bg .card-img-letter {
+  font-size: 2.5em;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
 .card__label {
   padding: var(--spacing-xs);
   text-align: center;

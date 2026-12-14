@@ -1,6 +1,7 @@
 // src/components/common/SentenceBar/SentenceBar.view.js
 import { createElement, clear, on } from '@utils/dom';
 import { createIcon } from '@utils/icon';
+import { renderCardImage } from '@components/common/Card/cardImage';
 import { logger } from '@utils/logger';
 
 export function renderSentenceBar(container, words, onRemove, onSpeak, onClear) {
@@ -24,15 +25,33 @@ export function renderSentenceBar(container, words, onRemove, onSpeak, onClear) 
 
   words.forEach((wordObj, index) => {
     const displayText = wordObj.display || wordObj.text || '';
-    const wordEl = createElement(
-      'span',
-      {
-        className: 'sentence-word',
-        'data-index': index,
-        'data-log': `sentence-word:${index}`,
-      },
-      displayText
-    );
+    const hasImage = Boolean(wordObj.imageId || wordObj.imagePath || wordObj.emoji);
+
+    const wordEl = createElement('span', {
+      className: hasImage ? 'sentence-word sentence-word--card' : 'sentence-word',
+      'data-index': index,
+      'data-log': `sentence-word:${index}`,
+    });
+
+    if (hasImage) {
+      // Полноценная мини-карточка: картинка (imageId/imagePath/эмодзи) + подпись
+      const imgBox = createElement('div', { className: 'sentence-word__img' });
+      renderCardImage(imgBox, {
+        imageId: wordObj.imageId || null,
+        imagePath: wordObj.imagePath || null,
+        emoji: wordObj.emoji || '',
+        text: wordObj.text || '',
+      });
+      wordEl.appendChild(imgBox);
+
+      if (displayText) {
+        const label = createElement('div', { className: 'sentence-word__label' }, displayText);
+        wordEl.appendChild(label);
+      }
+    } else {
+      // Без картинки — обычное текстовое слово (например, режим «Написать»)
+      wordEl.textContent = displayText;
+    }
 
     // Если у слова есть акцентный цвет, применяем его через CSS-переменную
     if (wordObj.styleColor) {

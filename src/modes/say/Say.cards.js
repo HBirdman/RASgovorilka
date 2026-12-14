@@ -49,8 +49,15 @@ export function renderCards(container, profile, categoryId, onCardClick, onReord
     );
   };
 
+  // Время последнего долгого тапа по карточке — чтобы подавить «клик»,
+  // который браузер присылает сразу после долгого нажатия
+  let lastCardLongPressAt = 0;
+
   const eventsCleanup = attachGridEvents(grid, {
     onClick: (id) => {
+      // Сразу после долгого тапа браузер также отправляет click — игнорируем его
+      if (Date.now() - lastCardLongPressAt < 500) return;
+
       if (id === 'add') {
         createNewCard();
         return;
@@ -64,7 +71,17 @@ export function renderCards(container, profile, categoryId, onCardClick, onReord
 
       if (onCardClick) onCardClick(id, categoryId);
     },
-    onLongPress: null, // Оставляем null, так как логика ниже
+    // Долгий тап по карточке вне режима редактирования —
+    // открываем редактор карточки (с кнопкой «Удалить»)
+    onLongPress: editing
+      ? null
+      : (id) => {
+          const card = cards.find((c) => c.id === id);
+          if (!card) return;
+          lastCardLongPressAt = Date.now();
+          if (navigator.vibrate) navigator.vibrate(50);
+          editCard(card);
+        },
   });
 
   // === ЛОГИКА ДОЛГОГО НАЖАТИЯ (5 СЕК) НА ПУСТОЕ МЕСТО ===

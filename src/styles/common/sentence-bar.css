@@ -1,5 +1,9 @@
 /* src/styles/common/sentence-bar.css */
 
+/* 
+ * Полоска фраз увеличена ~в 2 раза:
+ * крупные кнопки, крупные слова и полноценные мини-карточки (картинка + подпись).
+ */
 .sentence-bar {
   display: flex;
   align-items: center;
@@ -7,18 +11,18 @@
   border: 2px solid var(--primary);
   border-radius: 1.5rem;
   overflow: hidden;
-  min-height: 2.75rem;
+  min-height: 5.5rem;
   width: 100%;
   box-shadow: var(--shadow);
 }
 
 .sentence-btn {
   flex-shrink: 0;
-  min-width: 1.375rem;
-  min-height: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 5.5rem;
   border: none;
   cursor: pointer;
-  font-size: 1.25rem;
+  font-size: 2.25rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -47,28 +51,28 @@
   overflow-y: hidden;
   display: flex;
   flex-wrap: nowrap;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm);
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   min-width: 0;
   background: var(--surface);
 }
 .sentence-words-wrapper::-webkit-scrollbar {
-  height: 4px;
+  height: 8px;
 }
 .sentence-words-wrapper::-webkit-scrollbar-thumb {
   background: var(--primary-light);
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
-/* БАЗОВОЕ СЛОВО (БЕЗ ЦВЕТА) */
+/* БАЗОВОЕ СЛОВО (без картинки, только текст) */
 .sentence-word {
   background: var(--surface);
   color: #000;
-  padding: var(--spacing-xs) var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
   border-radius: 1.875rem;
-  font-size: 1rem;
+  font-size: 1.5rem;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
@@ -86,6 +90,44 @@
 
 .sentence-word:active {
   background: var(--primary-light);
+}
+
+/* ПОЛНОЦЕННАЯ МИНИ-КАРТОЧКА (картинка + подпись) */
+.sentence-word--card {
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.375rem;
+  border-radius: var(--radius-sm);
+}
+
+.sentence-word__img {
+  width: 4rem;
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.25rem;
+  line-height: 1;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.sentence-word__img .card-img-letter {
+  font-size: 2rem;
+}
+
+.sentence-word__label {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  max-width: 6rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* АКЦЕНТНОЕ СЛОВО (ЦВЕТНОЕ) */
@@ -115,8 +157,8 @@
 }
 
 .sentence-btn__icon {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
   object-fit: contain;
   display: block;
   pointer-events: none;

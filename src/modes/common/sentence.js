@@ -22,6 +22,10 @@ export function addWord(text, sourceItem = null) {
     forms: sourceItem?.forms || null,
     animate: sourceItem?.animate,
     styleColor: sourceItem?.styleColor || null,
+    // Визуал для мини-карточки в полоске фраз
+    emoji: sourceItem?.emoji || null,
+    imageId: sourceItem?.imageId || null,
+    imagePath: sourceItem?.imagePath || null,
   };
   setState({ sentenceWords: [...words, newWord] });
 }
