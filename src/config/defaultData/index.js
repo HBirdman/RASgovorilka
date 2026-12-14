@@ -11,33 +11,50 @@ import { DEFAULT_LEARNING_SETTINGS, DEFAULT_GAMES_SETTINGS } from './defaultSett
 
 export { DEFAULT_GLOBAL_SETTINGS } from './defaultSettings';
 
+/**
+ * Собирает карточки профиля для категории из банка (CARD_BANK).
+ * Совпадение категории — без учёта регистра ('Semiy' === 'semiy'),
+ * иначе категория «Семья» получала пустой набор карточек.
+ * raw.imageFolder позволяет ссылаться на картинки другой папки (например,
+ * карточки «Эмоции» используют изображения из папки «glagoli»).
+ */
+export function buildCardsForCategory(cat) {
+  const catIdNorm = String(cat.id || '').toLowerCase();
+  const sourceCards =
+    cat.id === 'dictionary'
+      ? CARD_BANK
+      : CARD_BANK.filter(
+          (item) => String(item.category || '').toLowerCase() === catIdNorm
+        );
+
+  return sourceCards.map((raw) => {
+    const folder = raw.imageFolder || raw.category || cat.id;
+    const card = {
+      id: uid(),
+      text: raw.word.charAt(0).toUpperCase() + raw.word.slice(1),
+      emoji: raw.emoji || '🖼️',
+      wordType: raw.wordType || cat.wordType,
+      gender: raw.gender || null,
+      animate: false,
+      imageId: null,
+      imagePath: `cards/${folder}/${raw.filename || raw.word + '.webp'}`,
+      forms: null,
+      variants: raw.variants || [],
+    };
+
+    if (['noun', 'pronoun', 'adjective'].includes(card.wordType)) {
+      autoDetectCard(card);
+    }
+    return card;
+  });
+}
+
 export function createDefaultProfile(name = 'дом', icon = 'profile-default') {
   const categories = CATEGORIES.map((cat) => ({ ...cat }));
 
   const cards = {};
   categories.forEach((cat) => {
-    const sourceCards =
-      cat.id === 'dictionary' ? CARD_BANK : CARD_BANK.filter((item) => item.category === cat.id);
-
-    cards[cat.id] = sourceCards.map((raw) => {
-      const card = {
-        id: uid(),
-        text: raw.word.charAt(0).toUpperCase() + raw.word.slice(1),
-        emoji: raw.emoji || '🖼️',
-        wordType: raw.wordType || cat.wordType,
-        gender: raw.gender || null,
-        animate: false,
-        imageId: null,
-        imagePath: `cards/${raw.category}/${raw.filename || raw.word + '.webp'}`,
-        forms: null,
-        variants: raw.variants || [],
-      };
-
-      if (['noun', 'pronoun', 'adjective'].includes(card.wordType)) {
-        autoDetectCard(card);
-      }
-      return card;
-    });
+    cards[cat.id] = buildCardsForCategory(cat);
   });
 
   const quickButtons = QUICK_BUTTONS.map((btn) => {
@@ -106,4 +123,33 @@ export function createDefaultProfile(name = 'дом', icon = 'profile-default') 
     learningSettings,
     gamesSettings,
   };
+}
+
+/**
+ * Одноразовый ремонт сохранённых данных: категории, в которых пустой набор
+ * карточек, пополняются из банка (например, «Семья» и «Эмоции» были пустыми
+ * из-за бага с регистром 'Semiy'/'semiy'). Вызывается при загрузке данных
+ * и больше не выполняется (флаг emptyCategoriesRepaired в appData).
+ *
+ * @param {Object} appData данные из IndexedDB
+ * @returns {number} сколько категорий пополнено
+ */
+export function repairEmptyCategories(appData) {
+  if (!appData || !Array.isArray(appData.profiles)) return 0;
+  let fixed = 0;
+
+  for (const profile of appData.profiles) {
+    if (!profile || !Array.isArray(profile.categories) || !profile.cards) continue;
+    for (const cat of profile.categories) {
+      if (Array.isArray(profile.cards[cat.id]) && profile.cards[cat.id].length === 0) {
+        const cards = buildCardsForCategory(cat);
+        if (cards.length > 0) {
+          profile.cards[cat.id] = cards;
+          fixed += 1;
+        }
+      }
+    }
+  }
+
+  return fixed;
 }

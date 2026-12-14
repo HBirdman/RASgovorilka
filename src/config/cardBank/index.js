@@ -5,6 +5,7 @@ import { DIKIE_ZVERI } from './dikie_zveri';
 import { DOM } from './dom';
 import { DOMASHNIE_ZHIVOTNIE } from './domashnie_zhivotnie';
 import { EDA } from './eda';
+import { EMOCII } from './emocii';
 import { FRUKTI } from './frukti';
 import { GLAGOLI } from './glagoli';
 import { GOLOVNIE_UBORI } from './golovnie_ubori';
@@ -39,6 +40,7 @@ export const CARD_BANK = [
   ...DOM,
   ...DOMASHNIE_ZHIVOTNIE,
   ...EDA,
+  ...EMOCII,
   ...FRUKTI,
   ...GLAGOLI,
   ...GOLOVNIE_UBORI,

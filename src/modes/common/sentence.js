@@ -22,6 +22,8 @@ export function addWord(text, sourceItem = null) {
     forms: sourceItem?.forms || null,
     animate: sourceItem?.animate,
     styleColor: sourceItem?.styleColor || null,
+    // Закрепление: закреплённая карточка остаётся при нажатии «Очистить»
+    pinned: false,
     // Визуал для мини-карточки в полоске фраз
     emoji: sourceItem?.emoji || null,
     imageId: sourceItem?.imageId || null,
@@ -39,8 +41,20 @@ export function removeWord(index) {
   }
 }
 
+/** Переключить закрепление карточки (булавка 📌). */
+export function togglePinned(index) {
+  const state = getState();
+  const words = state.sentenceWords || [];
+  if (index < 0 || index >= words.length) return;
+  const next = words.map((w, i) => (i === index ? { ...w, pinned: !w.pinned } : w));
+  setState({ sentenceWords: next });
+}
+
 export function clearSentence() {
-  setState({ sentenceWords: [] });
+  const state = getState();
+  const words = state.sentenceWords || [];
+  // Закреплённые карточки остаются в полоске при очистке
+  setState({ sentenceWords: words.filter((w) => w.pinned) });
 }
 
 export async function speakSentence(container) {
@@ -108,12 +122,14 @@ export function renderSentence(container, options = {}) {
   if (options.onRemove) lastCallbacks.onRemove = options.onRemove;
   if (options.onClear) lastCallbacks.onClear = options.onClear;
   if (options.onSpeak) lastCallbacks.onSpeak = options.onSpeak;
+  if (options.onPin) lastCallbacks.onPin = options.onPin;
 
   const callbacks = {
     onRemove: lastCallbacks.onRemove || removeWord,
     onClear: lastCallbacks.onClear || clearSentence,
     // Передаем контейнер в speakSentence, чтобы работала подсветка
     onSpeak: lastCallbacks.onSpeak || (() => speakSentence(container)),
+    onPin: lastCallbacks.onPin || togglePinned,
   };
 
   renderSentenceBar(
@@ -121,6 +137,7 @@ export function renderSentence(container, options = {}) {
     words.map((w, idx) => ({ ...w, display: displayWords[idx] || w.text })),
     callbacks.onRemove,
     callbacks.onSpeak,
-    callbacks.onClear
+    callbacks.onClear,
+    callbacks.onPin
   );
 }

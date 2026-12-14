@@ -1,7 +1,7 @@
 // src/state/actions.js
 import { loadAppData, saveAppData, mutateAppData } from '@storage/appStorage';
 import { getState, setState } from './store';
-import { createDefaultProfile } from '@config/defaultData';
+import { createDefaultProfile, repairEmptyCategories } from '@config/defaultData';
 import { DEFAULT_GLOBAL_SETTINGS } from '@config/defaultData/defaultSettings';
 import { logger } from '@utils/logger';
 
@@ -10,6 +10,17 @@ export async function loadInitialState() {
   const data = await loadAppData();
 
   if (data && data.profiles?.length) {
+    // Одноразовый ремонт: пустые категории (например, из-за бага с 'Semiy')
+    // пополняются карточками из банка. Флаг гарантирует единичный запуск.
+    if (!data.emptyCategoriesRepaired) {
+      const fixed = repairEmptyCategories(data);
+      data.emptyCategoriesRepaired = true;
+      if (fixed > 0) {
+        await saveAppData(data);
+        logger.info(`Empty categories repaired: ${fixed}`);
+      }
+    }
+
     setState({
       currentProfileId: data.activeProfileId || null,
       globalSettings: { ...DEFAULT_GLOBAL_SETTINGS, ...(data.globalSettings || {}) },

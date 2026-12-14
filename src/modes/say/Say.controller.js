@@ -2,7 +2,7 @@
 import { createElement } from '@utils/dom';
 import { getState, setState } from '@state/store';
 import { renderMainLayout } from '@components/common/Layout/MainLayout';
-import { renderSentence } from '@modes/common/sentence';
+import { renderSentence, togglePinned } from '@modes/common/sentence';
 import { setupSwipeNavigation } from './Say.swipe';
 import { createCleanupCollector } from '@utils/lifecycle';
 import { logger } from '@utils/logger';
@@ -65,6 +65,10 @@ export function renderSay(container, profile) {
             ctx.render.sentence();
           },
           onSpeak: () => handlers.speakSentence(),
+          onPin: (index) => {
+            togglePinned(index);
+            ctx.render.sentence();
+          },
         });
       },
     },

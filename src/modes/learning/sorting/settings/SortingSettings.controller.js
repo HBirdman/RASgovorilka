@@ -22,7 +22,7 @@ export function openSortingSettings(profile, onSave) {
         key: 'numCards',
         type: 'range',
         label: 'Карточек за раунд:',
-        min: 4,
+        min: 2,
         max: 16,
         step: 2,
         default: 8,

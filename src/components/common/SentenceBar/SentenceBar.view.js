@@ -4,7 +4,7 @@ import { createIcon } from '@utils/icon';
 import { renderCardImage } from '@components/common/Card/cardImage';
 import { logger } from '@utils/logger';
 
-export function renderSentenceBar(container, words, onRemove, onSpeak, onClear) {
+export function renderSentenceBar(container, words, onRemove, onSpeak, onClear, onPin) {
   logger.debug('🔄 Rendering SentenceBar', { wordCount: words.length });
   clear(container);
 
@@ -32,6 +32,10 @@ export function renderSentenceBar(container, words, onRemove, onSpeak, onClear) 
       'data-index': index,
       'data-log': `sentence-word:${index}`,
     });
+
+    if (wordObj.pinned) {
+      wordEl.classList.add('sentence-word--pinned');
+    }
 
     if (hasImage) {
       // Полноценная мини-карточка: картинка (imageId/imagePath/эмодзи) + подпись
@@ -67,6 +71,21 @@ export function renderSentenceBar(container, words, onRemove, onSpeak, onClear) 
       e.stopPropagation();
       if (onRemove) onRemove(index);
     });
+
+    // Кнопка-булавка: закреплённая карточка не удаляется при «Очистить»
+    if (onPin) {
+      const pinBtn = createElement('button', {
+        className: 'sentence-word__pin' + (wordObj.pinned ? ' sentence-word__pin--active' : ''),
+        'aria-label': wordObj.pinned ? 'Открепить карточку' : 'Закрепить карточку',
+        'data-log': `sentence-pin:${index}`,
+      });
+      pinBtn.textContent = '📌';
+      on(pinBtn, 'click', (e) => {
+        e.stopPropagation();
+        onPin(index);
+      });
+      wordEl.appendChild(pinBtn);
+    }
 
     wrapper.appendChild(wordEl);
   });

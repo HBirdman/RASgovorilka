@@ -10,6 +10,7 @@ import {
   clearSentence,
   speakSentence,
   getWords,
+  togglePinned,
 } from '@modes/common/sentence';
 import { debounce } from '@utils';
 import { logger } from '@utils/logger';
@@ -76,6 +77,10 @@ export function renderWrite(container, profile) {
       renderSentence(sentenceContainer);
     },
     onSpeak: speakSentence,
+    onPin: (index) => {
+      togglePinned(index);
+      renderSentence(sentenceContainer);
+    },
   });
 
   if (words.length) {

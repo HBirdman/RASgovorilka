@@ -8,6 +8,18 @@ import { getCardsFromCategories } from '@utils/game/pickCards';
 import { stopSpeech, speakFromState } from '@utils/speech';
 import { createEmptyState } from '@components/common/EmptyState/EmptyState';
 
+// Варианты одобрения при найденной паре (вместо сухого «пара найдена»)
+const MATCH_PRAISES = ['Да!', 'Верно!', 'Отлично!', 'Молодец!', 'Правильно!', 'Супер!', 'Точно!'];
+
+function randomMatchMessage(cardText) {
+  const praise = MATCH_PRAISES[Math.floor(Math.random() * MATCH_PRAISES.length)];
+  const name = (cardText || '').trim();
+  if (!name) return praise;
+  // «Это жираф» — с строчной буквы, как в живой речи
+  const lc = name.charAt(0).toLowerCase() + name.slice(1);
+  return `${praise} Это ${lc}.`;
+}
+
 export function startMemory(container, profile, settings, onBack, savedState) {
   const allCards = getCardsFromCategories(profile, settings.categoryIds || []);
   const numPairs = (settings.gridSize * settings.gridSize) / 2;
@@ -112,7 +124,7 @@ export function startMemory(container, profile, settings, onBack, savedState) {
         first.isMatched = true;
         second.isMatched = true;
         const pairText = first.text || 'картинка';
-        speakFeedback(`пара найдена, ${pairText}`);
+        speakFeedback(randomMatchMessage(pairText));
 
         state.firstCard = null;
         state.secondCard = null;
