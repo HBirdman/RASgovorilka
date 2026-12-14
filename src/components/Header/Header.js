@@ -2,17 +2,10 @@
 import { createElement } from '@utils/dom';
 import { onLongPress } from '@utils/interaction';
 import { createIcon } from '@utils/icon';
-import { renderProfileIcon } from '@utils/profileIcon';
 import { toast } from '@utils/toast';
 import { logger } from '@utils/logger';
 
-export function createHeader({
-  profile, // ← объект профиля или null
-  isEditing = false, // режим редактирования
-  onProfileClick,
-  onProfileLongPress,
-  onEditToggle,
-}) {
+export function createHeader({ isEditing = false, onEditToggle }) {
   const header = createElement('header', { className: 'app-header' });
 
   const backBtn = createElement('button', { className: 'back-btn hidden' }, '←');
@@ -21,26 +14,7 @@ export function createHeader({
   const modeBarSlot = createElement('div', { className: 'mode-bar' });
   header.appendChild(modeBarSlot);
 
-  const profileBtn = createElement('button', {
-    className: 'profile-fab',
-    'data-log': 'profile-button',
-  });
-
-  renderProfileIcon(profileBtn, profile, { isEditing });
-
-  profileBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    logger.debug('Profile button clicked');
-    if (onProfileClick) onProfileClick();
-  });
-
-  const cleanupLongPress = onLongPress(profileBtn, (e) => {
-    e.stopPropagation();
-    logger.debug('Profile button long-pressed');
-    if (onProfileLongPress) onProfileLongPress();
-  });
-
-  // --- Кнопка режима редактирования (справа сверху, долгий тап) ---
+  // --- Кнопка режима редактирования (справа, долгий тап) ---
   const editBtn = createElement('button', {
     className: 'edit-fab',
     'aria-label': 'Режим редактирования (удерживать)',
@@ -54,18 +28,19 @@ export function createHeader({
   let lastEditLongPressAt = 0;
   editBtn.addEventListener('click', (e) => {
     e.stopPropagation();
+    logger.debug('Edit button short-pressed');
     if (Date.now() - lastEditLongPressAt < 500) return;
     toast('Удерживайте кнопку, чтобы включить/выключить режим редактирования');
   });
   const cleanupEditLongPress = onLongPress(editBtn, (e) => {
     e.stopPropagation();
+    logger.debug('Edit button long-pressed');
     lastEditLongPressAt = Date.now();
     if (navigator.vibrate) navigator.vibrate(50);
     if (onEditToggle) onEditToggle();
   });
 
   header.appendChild(editBtn);
-  header.appendChild(profileBtn);
 
-  return { header, modeBarSlot, cleanupLongPress, cleanupEditLongPress };
+  return { header, modeBarSlot, cleanupEditLongPress };
 }

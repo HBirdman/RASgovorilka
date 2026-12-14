@@ -6,8 +6,6 @@ export { renderContent } from './renderers/contentRenderer';
 
 // Если нужны обработчики для тестирования или для других модулей
 export {
-  createProfileClickHandler,
-  createProfileLongPressHandler,
   createEditToggleHandler,
 } from './handlers/profileHandlers';
 export {
