@@ -36,8 +36,8 @@ export function removeWord(index) {
   const state = getState();
   const words = state.sentenceWords || [];
   if (index >= 0 && index < words.length) {
-    words.splice(index, 1);
-    setState({ sentenceWords: words });
+    // Новый массив: мутация на месте не уведомляет подписчиков стора
+    setState({ sentenceWords: words.filter((_, i) => i !== index) });
   }
 }
 

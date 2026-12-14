@@ -126,6 +126,32 @@ export function createDefaultProfile(name = 'дом', icon = 'profile-default') 
 }
 
 /**
+ * Пополняет карточки категории из банка (CARD_BANK): добавляет все карточки
+ * категории, которых ещё нет (сравнение по тексту без учёта регистра).
+ *
+ * @param {Object} profile профиль (мутируется)
+ * @param {string} catId id категории
+ * @returns {number} сколько карточек добавлено
+ */
+export function replenishCategoryFromBank(profile, catId) {
+  const cat = (profile.categories || []).find((c) => c.id === catId);
+  if (!cat) return 0;
+
+  if (!Array.isArray(profile.cards[catId])) profile.cards[catId] = [];
+
+  const existingTexts = new Set(
+    profile.cards[catId].map((c) => String(c.text || '').trim().toLowerCase())
+  );
+
+  const newCards = buildCardsForCategory(cat).filter(
+    (c) => !existingTexts.has(String(c.text || '').trim().toLowerCase())
+  );
+
+  profile.cards[catId].push(...newCards);
+  return newCards.length;
+}
+
+/**
  * Одноразовый ремонт сохранённых данных: категории, в которых пустой набор
  * карточек, пополняются из банка (например, «Семья» и «Эмоции» были пустыми
  * из-за бага с регистром 'Semiy'/'semiy'). Вызывается при загрузке данных

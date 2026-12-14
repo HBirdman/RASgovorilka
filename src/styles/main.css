@@ -35,6 +35,7 @@
 
 /* === Common: общие компоненты === */
 @import './common/sentence-bar.css';
+@import './common/press-feedback.css';
 @import './common/progress-bar.css';
 @import './common/toast.css';
 @import './common/start-screen.css';

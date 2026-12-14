@@ -1,0 +1,38 @@
+/* src/styles/common/press-feedback.css
+ *
+ * Явный отклик долгого нажатия (кнопка-карандаш, булавка и т.п.):
+ * кнопка «продавливается», а круговая подсветка заполняет её за время удержания.
+ * Длительность задаётся CSS-переменной --lp-duration из JS.
+ */
+
+.lp-holdable.is-holding {
+  transform: scale(0.93);
+  transition: transform 0.1s ease;
+}
+
+.lp-holdable.is-holding::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle,
+    rgba(76, 175, 80, 0.55) 0%,
+    rgba(76, 175, 80, 0.4) 60%,
+    rgba(76, 175, 80, 0.28) 100%
+  );
+  transform-origin: center;
+  animation: lp-fill var(--lp-duration, 800ms) linear forwards;
+  pointer-events: none;
+}
+
+@keyframes lp-fill {
+  from {
+    transform: scale(0.15);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0.3;
+  }
+}

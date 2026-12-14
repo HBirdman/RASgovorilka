@@ -2,9 +2,12 @@
 import { openVerticalEditor } from '@components/common/VerticalEditor';
 import { toast } from '@utils/toast';
 import { findCardImage } from '@utils/cardBank';
+import { replenishCategoryFromBank } from '@config/defaultData';
+import { saveProfile } from '@storage/appStorage';
 import { createColorPalette } from '@components/common/VerticalEditor/preview/colorPalette'; // <-- ДОБАВИТЬ ИМПОРТ
 
-export function openCategoryEditor(category, onSave, onDelete) {
+export function openCategoryEditor(category, onSave, onDelete, options = {}) {
+  const { profile = null, onReplenished = null } = options;
   const entity = { ...category };
 
   openVerticalEditor({
@@ -51,6 +54,24 @@ export function openCategoryEditor(category, onSave, onDelete) {
         label: '💾 Сохранить',
         variant: 'primary',
       },
+      ...(profile
+        ? [
+            {
+              id: 'replenish',
+              label: '📥 Пополнить из базы',
+              action: (ent) => {
+                const added = replenishCategoryFromBank(profile, ent.id);
+                if (added > 0) {
+                  saveProfile(profile);
+                  toast(`Добавлено карточек: ${added}`);
+                  if (onReplenished) onReplenished();
+                } else {
+                  toast('В базе нет новых карточек для этой категории');
+                }
+              },
+            },
+          ]
+        : []),
       {
         id: 'delete',
         label: '🗑️ Удалить',

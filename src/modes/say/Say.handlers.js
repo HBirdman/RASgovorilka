@@ -102,6 +102,13 @@ export function createSayHandlers(ctx) {
 
         toast('Категория удалена');
         done();
+      },
+      {
+        profile,
+        onReplenished: () => {
+          const state = getState();
+          renderCardsWrapper(state.currentCategoryId);
+        },
       }
     );
   }

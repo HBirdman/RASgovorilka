@@ -2,6 +2,8 @@
 import { createElement, clear, on } from '@utils/dom';
 import { createIcon } from '@utils/icon';
 import { renderCardImage } from '@components/common/Card/cardImage';
+import { attachHoldFeedback } from '@utils/pressFeedback';
+import { toast } from '@utils/toast';
 import { logger } from '@utils/logger';
 
 export function renderSentenceBar(container, words, onRemove, onSpeak, onClear, onPin) {
@@ -69,21 +71,46 @@ export function renderSentenceBar(container, words, onRemove, onSpeak, onClear, 
 
     on(wordEl, 'click', (e) => {
       e.stopPropagation();
+      // Закреплённую карточку тапом убрать нельзя — сначала снять булавку
+      if (wordObj.pinned) {
+        toast('Чтобы убрать карточку, сначала снимите булавку (долгое нажатие на 📌)');
+        return;
+      }
       if (onRemove) onRemove(index);
     });
 
-    // Кнопка-булавка: закреплённая карточка не удаляется при «Очистить»
+    // Кнопка-булавка: тап — закрепить, долгое нажатие — открепить.
+    // Закреплённая карточка не удаляется при «Очистить» и не убирается тапом.
     if (onPin) {
       const pinBtn = createElement('button', {
         className: 'sentence-word__pin' + (wordObj.pinned ? ' sentence-word__pin--active' : ''),
-        'aria-label': wordObj.pinned ? 'Открепить карточку' : 'Закрепить карточку',
+        'aria-label': wordObj.pinned ? 'Открепить карточку (удерживать)' : 'Закрепить карточку',
         'data-log': `sentence-pin:${index}`,
       });
       pinBtn.textContent = '📌';
-      on(pinBtn, 'click', (e) => {
-        e.stopPropagation();
-        onPin(index);
-      });
+
+      if (wordObj.pinned) {
+        let lastPinHoldAt = 0;
+        attachHoldFeedback(pinBtn, {
+          delay: 800,
+          onDone: () => {
+            lastPinHoldAt = Date.now();
+            onPin(index);
+          },
+        });
+        on(pinBtn, 'click', (e) => {
+          e.stopPropagation();
+          // Клик сразу после долгого нажатия игнорируем
+          if (Date.now() - lastPinHoldAt < 500) return;
+          toast('Чтобы открепить, удерживайте булавку');
+        });
+      } else {
+        on(pinBtn, 'click', (e) => {
+          e.stopPropagation();
+          onPin(index);
+        });
+      }
+
       wordEl.appendChild(pinBtn);
     }
 
