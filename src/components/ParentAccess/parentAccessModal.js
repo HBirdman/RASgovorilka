@@ -16,11 +16,19 @@ function buildPasswordInput(labelText) {
   const label = createElement('label', {}, labelText);
   const input = createElement('input', {
     type: 'password',
-    inputmode: 'text',
+    // числовая клавиатура на планшете/телефоне
+    inputmode: 'numeric',
+    pattern: '[0-9]*',
+    maxlength: '12',
     autocomplete: 'off',
     autocapitalize: 'off',
     spellcheck: 'false',
     className: 'pa-input',
+  });
+  // только цифры: вырезаем всё остальное (в т.ч. при вставке)
+  input.addEventListener('input', () => {
+    const digits = input.value.replace(/\D/g, '');
+    if (digits !== input.value) input.value = digits;
   });
   row.appendChild(label);
   row.appendChild(input);
@@ -91,20 +99,20 @@ export function openSetupPasswordModal() {
       resolve(result);
     };
 
-    const pw = buildPasswordInput('Придумайте пароль');
-    const pw2 = buildPasswordInput('Повторите пароль');
+    const pw = buildPasswordInput('Придумайте ПИН-код');
+    const pw2 = buildPasswordInput('Повторите ПИН-код');
     const { body, error, inputs } = buildBody([pw, pw2]);
 
     const submit = async () => {
       hideError(error);
       const a = pw.input.value;
       const b = pw2.input.value;
-      if (a.trim().length < MIN_PASSWORD_LENGTH) {
-        showError(error, `Пароль должен быть не короче ${MIN_PASSWORD_LENGTH} символов`);
+      if (a.length < MIN_PASSWORD_LENGTH) {
+        showError(error, `ПИН-код должен содержать не менее ${MIN_PASSWORD_LENGTH} цифр`);
         return;
       }
       if (a !== b) {
-        showError(error, 'Пароли не совпадают');
+        showError(error, 'ПИН-коды не совпадают');
         return;
       }
       await setParentPassword(a);
@@ -113,7 +121,7 @@ export function openSetupPasswordModal() {
     };
 
     const modal = new Modal({
-      title: 'Родительский пароль',
+      title: 'Родительский ПИН-код',
       body,
       showCloseButton: false,
       buttons: [
@@ -152,7 +160,7 @@ export function openUnlockModal() {
       resolve(result);
     };
 
-    const pw = buildPasswordInput('Введите пароль');
+    const pw = buildPasswordInput('Введите ПИН-код');
     const { body, error, lock, inputs } = buildBody([pw]);
 
     let buttonsDisabled = false;
@@ -188,7 +196,7 @@ export function openUnlockModal() {
         );
         return;
       }
-      showError(error, `Неверный пароль. Осталось попыток: ${result.attemptsLeft}`);
+      showError(error, `Неверный ПИН-код. Осталось попыток: ${result.attemptsLeft}`);
     };
 
     const modal = new Modal({
