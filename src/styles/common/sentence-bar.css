@@ -16,6 +16,17 @@
   box-shadow: var(--shadow);
 }
 
+/* Отступ полоски от краёв экрана (~1 см по бокам).
+   width: auto — чтобы отступы не вылезали за экран (width:100% + margin = переполнение) */
+.top-panel .sentence-bar {
+  width: auto;
+  margin: 0.5cm 1cm 0.25cm;
+}
+.bottom-panel .sentence-bar {
+  width: auto;
+  margin: 0.25cm 1cm 0.5cm;
+}
+
 .sentence-btn {
   flex-shrink: 0;
   min-width: 2.75rem;

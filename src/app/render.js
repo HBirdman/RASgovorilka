@@ -8,6 +8,7 @@ export { renderContent } from './renderers/contentRenderer';
 export {
   createProfileClickHandler,
   createProfileLongPressHandler,
+  createEditToggleHandler,
 } from './handlers/profileHandlers';
 export {
   getProfileIcon,

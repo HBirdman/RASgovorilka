@@ -12,7 +12,7 @@ const state = {
     autoInflect: false,
     voiceSettings: { rate: 1, pitch: 1, volume: 1, voiceURI: '' },
     fullscreen: false,
-    sentenceBarPosition: 'bottom',
+    sentenceBarPosition: 'top',
     categoriesShowImages: true,
     uiSize: 'small',
   },

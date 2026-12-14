@@ -51,7 +51,7 @@ export const DEFAULT_GLOBAL_SETTINGS = {
     slideDelay: 1500, // <-- Задержка между слайдами (1.5 сек)
   },
   fullscreen: false,
-  sentenceBarPosition: 'bottom',
+  sentenceBarPosition: 'top',
   categoriesShowImages: true,
   uiSize: 'small',
 };

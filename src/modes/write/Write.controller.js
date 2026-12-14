@@ -41,10 +41,11 @@ export function renderWrite(container, profile) {
   const panel = createElement('div', {});
   quickContainer = createElement('div', { className: 'quick-buttons' });
   sentenceContainer = createElement('div', {});
-  panel.appendChild(quickContainer);
+  // Полоска фраз всегда на внешнем краю панели: сверху экрана / снизу
   panel.appendChild(sentenceContainer);
+  panel.appendChild(quickContainer);
 
-  const position = getState().globalSettings?.sentenceBarPosition || 'bottom';
+  const position = getState().globalSettings?.sentenceBarPosition || 'top';
 
   renderMainLayout(container, {
     content,

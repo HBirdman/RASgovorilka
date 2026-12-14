@@ -29,11 +29,12 @@ export function renderSay(container, profile) {
   const panel = createElement('div', {});
   const quickContainer = createElement('div', { className: 'quick-buttons' });
   const sentenceContainer = createElement('div', {});
-  panel.appendChild(quickContainer);
+  // Полоска фраз всегда на внешнем краю панели: сверху экрана / снизу
   panel.appendChild(sentenceContainer);
+  panel.appendChild(quickContainer);
 
   const state = getState();
-  const position = state.globalSettings?.sentenceBarPosition || 'bottom';
+  const position = state.globalSettings?.sentenceBarPosition || 'top';
 
   renderMainLayout(container, {
     content,

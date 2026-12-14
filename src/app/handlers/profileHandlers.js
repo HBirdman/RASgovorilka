@@ -3,6 +3,7 @@ import { getState, setState } from '@state/store';
 import { openProfileSwitchModal } from '@components/Profile/ProfileSwitchModal';
 import { renderApp } from '@app/renderers/appRenderer';
 import { ensureActiveProfile } from '@app/helpers/profileHelpers';
+import { toast } from '@utils/toast';
 import { logger } from '@utils/logger';
 
 /**
@@ -61,5 +62,22 @@ export function createProfileLongPressHandler() {
       });
       renderApp();
     }
+  };
+}
+
+/**
+ * Создаёт обработчик долгого тапа по кнопке режима редактирования в шапке:
+ * переключает режим редактирования, НЕ выходя из текущего режима
+ * (карточки редактируются прямо в режиме общения).
+ * @returns {Function}
+ */
+export function createEditToggleHandler() {
+  return function handleEditToggle() {
+    const state = getState();
+    const next = !state.editingMode;
+    logger.info(next ? 'Enabling editing mode' : 'Disabling editing mode');
+    setState({ editingMode: next });
+    toast(next ? 'Режим редактирования включён' : 'Режим редактирования выключен');
+    renderApp();
   };
 }

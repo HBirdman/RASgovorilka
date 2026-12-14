@@ -8,6 +8,7 @@ import { ensureActiveProfile } from '@app/helpers/profileHelpers';
 import {
   createProfileClickHandler,
   createProfileLongPressHandler,
+  createEditToggleHandler,
 } from '@app/handlers/profileHandlers';
 import { logger } from '@utils/logger';
 
@@ -34,12 +35,14 @@ export function renderApp() {
 
   const handleProfileClick = createProfileClickHandler();
   const handleProfileLongPress = createProfileLongPressHandler();
+  const handleEditToggle = createEditToggleHandler();
 
   const { header, modeBarSlot } = createHeader({
     profile: activeProfile,
     isEditing: state.editingMode,
     onProfileClick: handleProfileClick,
     onProfileLongPress: handleProfileLongPress,
+    onEditToggle: handleEditToggle,
   });
   app.appendChild(header);
 
