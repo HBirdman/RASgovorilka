@@ -1,6 +1,7 @@
 // src/storage/db.js
 import { openDB } from 'idb';
 import { logger } from '@utils/logger';
+import { resetParentAccess } from '@services/parentAccess/parentAccess';
 
 let dbPromise = null;
 
@@ -62,6 +63,7 @@ export function resetDatabaseIfPending() {
 
     req.onsuccess = () => {
       localStorage.removeItem(RESET_FLAG);
+      resetParentAccess();
       logger.info('[DB] Database reset completed');
       resolve(true);
     };

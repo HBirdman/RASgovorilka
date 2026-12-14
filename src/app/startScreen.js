@@ -4,6 +4,8 @@ import { logger } from '@utils/logger';
 import { toast } from '@utils/toast';
 import { warmUpSpeech } from '@utils/speech';
 import { consumeSkipStartScreen, checkUpdateInBackground } from '@services/pwa/updateService';
+import { hasParentPassword } from '@services/parentAccess/parentAccess';
+import { openSetupPasswordModal } from '@components/ParentAccess/parentAccessModal';
 
 let overlayEl = null;
 let startBtn = null;
@@ -48,6 +50,7 @@ export function mountStartScreen() {
     state = 'hidden';
     setupFirstGestureWarmUp();
     checkForUpdates();
+    promptPasswordSetupIfNeeded(1200);
     return;
   }
 
@@ -118,6 +121,20 @@ function performStart() {
     logger.warn('StartScreen: warm-up error', e);
   }
   hideOverlay();
+  promptPasswordSetupIfNeeded(500);
+}
+
+/**
+ * Первый запуск без установленного родительского пароля:
+ * предлагаем родителям задать пароль (можно пропустить —
+ * тогда он снова запросят при входе в режим редактирования).
+ */
+function promptPasswordSetupIfNeeded(delayMs) {
+  setTimeout(() => {
+    if (!hasParentPassword()) {
+      openSetupPasswordModal().catch((e) => logger.error('Password setup error:', e));
+    }
+  }, delayMs);
 }
 
 function hideOverlay() {

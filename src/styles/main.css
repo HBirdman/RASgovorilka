@@ -26,6 +26,7 @@
 @import './modals/about-modal.css';
 @import './modals/editing.css';
 @import './modals/editor.css';
+@import './modals/parent-access.css';
 
 /* === Editors: крупные редакторы === */
 @import './editor/vertical-editor/index.css';
