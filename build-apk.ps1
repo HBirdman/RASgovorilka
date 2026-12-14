@@ -41,6 +41,8 @@ try {
 
 Write-Host '== 4/4 Копирование APK в корень ==' -ForegroundColor Green
 $apk = Get-ChildItem (Join-Path $androidDir 'app\build\outputs\apk\release\*.apk') | Select-Object -First 1
-$target = Join-Path $root "RASgovorilka-$($apk.BaseName).apk"
+$verMatch = Select-String -Path (Join-Path $androidDir 'app\build.gradle') -Pattern 'versionName "([^"]+)"' | Select-Object -First 1
+$ver = if ($verMatch) { $verMatch.Matches[0].Groups[1].Value } else { $apk.BaseName }
+$target = Join-Path $root "RASgovorilka-$ver.apk"
 Copy-Item $apk.FullName $target -Force
 Write-Host "Готово: $target ($([math]::Round((Get-Item $target).Length / 1MB, 1)) МБ)" -ForegroundColor Green
