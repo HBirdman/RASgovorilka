@@ -1,8 +1,14 @@
 // src/services/speech/speechSequence.js
 import { logger } from '@utils/logger';
 import { applyVoiceSettings } from '@utils/speech';
+import { hasNativeSpeech, nativeSpeakSequence, nativeStopSequence } from '@utils/nativeTts';
 
 export function speakSequence(text, { voiceSettings = {}, onWord, onEnd, onError } = {}) {
+  // Android WebView: Web Speech API не работает — идём через системный TTS
+  if (hasNativeSpeech()) {
+    return nativeSpeakSequence(text, { voiceSettings, onWord, onEnd, onError });
+  }
+
   if (!window.speechSynthesis) {
     logger.warn('Speech synthesis not supported');
     if (onError) onError(new Error('Not supported'));
@@ -36,18 +42,28 @@ export function speakSequence(text, { voiceSettings = {}, onWord, onEnd, onError
 }
 
 export function stopSequence() {
+  if (hasNativeSpeech()) {
+    nativeStopSequence();
+    return;
+  }
   if (window.speechSynthesis) {
     window.speechSynthesis.cancel();
   }
 }
 
 export function pauseSequence() {
+  // Нативный TTS не умеет паузу — останавливаем озвучку
+  if (hasNativeSpeech()) {
+    nativeStopSequence();
+    return;
+  }
   if (window.speechSynthesis && window.speechSynthesis.speaking) {
     window.speechSynthesis.pause();
   }
 }
 
 export function resumeSequence() {
+  if (hasNativeSpeech()) return;
   if (window.speechSynthesis && window.speechSynthesis.paused) {
     window.speechSynthesis.resume();
   }

@@ -1,4 +1,4 @@
-# build-apk.ps1 — полная сборка офлайн APK «РАСговорилка»
+﻿# build-apk.ps1 — полная сборка офлайн APK «РАСговорилка»
 # 1) собирает PWA (dist), 2) копирует dist в assets Android-обёртки,
 # 3) собирает подписанный release-APK, 4) кладёт его в корень репозитория.
 # Запуск:  .\build-apk.ps1   (из корня репозитория)
@@ -11,7 +11,11 @@ Write-Host '== 1/4 Сборка PWA ==' -ForegroundColor Green
 Push-Location $root
 try {
     $env:NODE_OPTIONS = '--max-old-space-size=4096'
+    # npm/vite пишут служебные сообщения в stderr — не считаем их ошибкой
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     npm run build
+    $ErrorActionPreference = $prevEap
     if ($LASTEXITCODE -ne 0) { throw 'npm run build failed' }
 } finally {
     Pop-Location
@@ -33,7 +37,10 @@ try {
     if (-not $env:ANDROID_HOME) {
         $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
     }
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     gradle assembleRelease --no-daemon
+    $ErrorActionPreference = $prevEap
     if ($LASTEXITCODE -ne 0) { throw 'gradle assembleRelease failed' }
 } finally {
     Pop-Location

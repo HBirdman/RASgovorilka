@@ -35,22 +35,22 @@
   display: none;
 }
 
-/* Компактная кнопка (тонкая) */
+/* Укрупнённые быстрые фразы */
 .quick-btn {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0.75rem;
 
-  /* Высота кнопки 24px */
-  height: 1.5rem;
+  /* Высота кнопки увеличена */
+  height: 2.5rem;
 
   /* Оставляем место под текст (слева отступ под аватарку) */
-  padding: 0 var(--spacing-sm) 0 2.25rem;
+  padding: 0 var(--spacing-sm) 0 2.9rem;
 
   white-space: nowrap;
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: 1.05rem;
   display: flex;
   align-items: center;
   flex-shrink: 0;
@@ -75,9 +75,9 @@
   top: 50%;
   transform: translateY(-50%);
 
-  /* Аватарка больше кнопки (36px) */
-  width: 2.25rem;
-  height: 2.25rem;
+  /* Аватарка увеличена вместе с кнопкой */
+  width: 2.9rem;
+  height: 2.9rem;
 
   border-radius: 50%;
   background: var(--surface);
@@ -117,7 +117,7 @@
 
 /* Эмодзи внутри аватарки */
 .quick-btn__avatar span {
-  font-size: 1.2rem;
+  font-size: 1.5rem;
   line-height: 1;
 }
 
@@ -126,16 +126,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.5rem;
-  height: 1.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
   padding: 0 var(--spacing-md);
   border-radius: 0.75rem;
 }
 
 /* Иконка плюсика внутри кнопки добавления */
 .quick-btn--add .quick-btn__icon {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 2rem;
+  height: 2rem;
   object-fit: contain;
   display: block;
   pointer-events: none;

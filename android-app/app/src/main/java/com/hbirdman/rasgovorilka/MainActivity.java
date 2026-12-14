@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
 
     private WebView webView;
+    private TtsBridge ttsBridge;
     private ValueCallback<Uri[]> filePathCallback;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -43,6 +44,10 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         setContentView(webView);
+
+        // Мост к системной озвучке Android (Web Speech API в WebView не работает)
+        ttsBridge = new TtsBridge(webView);
+        webView.addJavascriptInterface(ttsBridge, "AndroidTts");
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -147,6 +152,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (ttsBridge != null) {
+            ttsBridge.shutdown();
+            ttsBridge = null;
+        }
         if (webView != null) {
             webView.destroy();
             webView = null;

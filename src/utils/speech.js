@@ -1,6 +1,12 @@
 // src/utils/speech.js
 import { logger } from './logger';
 import { getState } from '@state/store';
+import {
+  hasNativeSpeech,
+  getNativeVoices,
+  nativeSpeakSequence,
+  nativeStopSequence,
+} from './nativeTts';
 
 let currentUtterance = null;
 let cachedVoices = [];
@@ -9,6 +15,7 @@ let cachedVoiceURI = '';
 let warmUpDone = false;
 
 export function getVoices() {
+  if (hasNativeSpeech()) return getNativeVoices();
   if (!window.speechSynthesis) return [];
   if (cachedVoices.length === 0) {
     cachedVoices = window.speechSynthesis.getVoices() || [];
@@ -17,6 +24,10 @@ export function getVoices() {
 }
 
 export function initSpeech() {
+  if (hasNativeSpeech()) {
+    logger.debug('Speech init: нативный мост Android TTS');
+    return;
+  }
   if (!window.speechSynthesis) {
     logger.warn('Speech synthesis not supported');
     return;
@@ -31,6 +42,25 @@ export function initSpeech() {
 }
 
 export function ensureVoicesLoaded() {
+  // Нативный движок инициализируется асинхронно — ждём появления голосов
+  if (hasNativeSpeech()) {
+    return new Promise((resolve) => {
+      const voices = getNativeVoices();
+      if (voices.length > 0) {
+        resolve(voices);
+        return;
+      }
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries += 1;
+        const v = getNativeVoices();
+        if (v.length > 0 || tries > 8) {
+          clearInterval(timer);
+          resolve(v);
+        }
+      }, 300);
+    });
+  }
   return new Promise((resolve) => {
     if (!window.speechSynthesis) return resolve([]);
     const voices = getVoices();
@@ -53,8 +83,10 @@ export function ensureVoicesLoaded() {
 }
 
 export function warmUpSpeech() {
-  if (warmUpDone || !window.speechSynthesis) return;
+  if (warmUpDone) return;
   warmUpDone = true;
+  // Нативный TTS прогревается автоматически при первой озвучке
+  if (hasNativeSpeech() || !window.speechSynthesis) return;
   try {
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
@@ -75,6 +107,11 @@ export function warmUpSpeech() {
 }
 
 export function stopSpeech() {
+  if (hasNativeSpeech()) {
+    nativeStopSequence();
+    currentUtterance = null;
+    return;
+  }
   if (currentUtterance) {
     window.speechSynthesis.cancel();
     currentUtterance = null;
@@ -119,6 +156,17 @@ export function applyVoiceSettings(utterance, vs) {
 }
 
 export function speak(text, rate = 1, pitch = 1, volume = 1, voiceURI = '') {
+  // Android WebView: озвучка через системный движок
+  if (hasNativeSpeech()) {
+    nativeSpeakSequence(text, {
+      voiceSettings: { rate, pitch, volume, voiceURI },
+      onEnd: () => {
+        currentUtterance = null;
+      },
+    });
+    return;
+  }
+
   if (!window.speechSynthesis) {
     logger.warn('Speech synthesis not supported');
     return;

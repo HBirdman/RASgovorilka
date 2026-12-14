@@ -45,8 +45,15 @@
   /* overflow: visible; — по умолчанию, чтобы аватарка вылезала */
 }
 
-.category.category--has-avatar {
-  padding-left: 2.75rem;
+/* Укрупнённые чипы категорий (только внутри ряда категорий,
+   чтобы не задеть кнопки модальных окон с тем же классом .category) */
+.categories .category {
+  padding: 0.5rem 1rem;
+  font-size: 1.15rem;
+}
+
+.categories .category.category--has-avatar {
+  padding-left: 3.5rem;
 }
 
 .category.active {
@@ -126,8 +133,8 @@ body.editing-mode .category:not(.category-add) {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   opacity: 0.95;
   color: var(--text-secondary);
-  padding: var(--spacing-xs) var(--spacing-md);
-  font-size: 14px;
+  padding: 0.5rem 1rem;
+  font-size: 1.15rem;
   font-weight: 500;
   white-space: nowrap;
   display: flex;
@@ -173,15 +180,15 @@ body.editing-mode .category:not(.category-add) {
   left: 0; /* Прижата влево */
   top: 50%;
   transform: translateY(-50%);
-  width: 2.8rem; /* Было 2rem. Теперь 40px (или 45px при крупном шрифте) */
-  height: 2.8rem;
+  width: 3.4rem; /* Укрупнена вместе с чипами категорий */
+  height: 3.4rem;
   border-radius: 50%;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #e0e0e0;
-  font-size: 1rem; /* Для буквы-фолбека */
+  font-size: 1.25rem; /* Для буквы-фолбека */
   font-weight: 600;
   color: #666;
   pointer-events: none;
