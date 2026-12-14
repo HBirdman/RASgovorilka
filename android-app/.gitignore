@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+# Ключ подписи и пароли — только локально
+rasgovorilka.jks
+signing.properties
+# Содержимое PWA копируется из dist при сборке (см. build-apk.ps1)
+app/src/main/assets/RASgovorilka/

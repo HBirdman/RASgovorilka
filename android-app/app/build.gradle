@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing: credentials come from signing.properties (not in git).
+// The keystore rasgovorilka.jks stays local and is not committed.
+def signingPropsFile = rootProject.file('signing.properties')
+def hasSigning = signingPropsFile.exists()
+
+android {
+    namespace 'com.hbirdman.rasgovorilka'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.hbirdman.rasgovorilka"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.1.0-fork"
+    }
+
+    signingConfigs {
+        release {
+            if (hasSigning) {
+                def props = new Properties()
+                signingPropsFile.withInputStream { props.load(it) }
+                storeFile rootProject.file('rasgovorilka.jks')
+                storePassword props.getProperty('RELEASE_STORE_PASSWORD')
+                keyAlias 'rasgovorilka'
+                keyPassword props.getProperty('RELEASE_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (hasSigning) signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

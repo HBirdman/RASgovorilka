@@ -56,3 +56,6 @@ src/config/backups/
 *.backup.json
 scripts/cards_hints.json
 .inspect/
+
+# APK — артефакт сборки (см. build-apk.ps1)
+*.apk
