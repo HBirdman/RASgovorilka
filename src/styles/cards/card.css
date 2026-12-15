@@ -61,6 +61,17 @@
   font-size: 0.875rem;
   border-top: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.9);
+  /* Запасной вариант: очень длинное слово переносится, а не обрезается */
+  overflow-wrap: break-word;
+}
+
+/* Длинная подпись («Оранжевый», «Фиолетовый»…) — меньший шрифт,
+   чтобы слово целиком помещалось в карточку (см. @utils/labelFit.js) */
+.card__label.label--sm {
+  font-size: 0.75rem;
+}
+.card__label.label--xs {
+  font-size: 0.625rem;
 }
 
 .card.done {

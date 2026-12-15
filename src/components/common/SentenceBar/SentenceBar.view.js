@@ -2,6 +2,7 @@
 import { createElement, clear, on } from '@utils/dom';
 import { createIcon } from '@utils/icon';
 import { renderCardImage } from '@components/common/Card/cardImage';
+import { labelFitClass } from '@utils/labelFit';
 import { attachHoldFeedback } from '@utils/pressFeedback';
 import { toast } from '@utils/toast';
 import { logger } from '@utils/logger';
@@ -51,7 +52,13 @@ export function renderSentenceBar(container, words, onRemove, onSpeak, onClear, 
       wordEl.appendChild(imgBox);
 
       if (displayText) {
-        const label = createElement('div', { className: 'sentence-word__label' }, displayText);
+        // Длинное слово — меньшим шрифтом, чтобы подпись целиком влезала
+        // в мини-карточку (все мини-карточки одинаковой ширины)
+        const label = createElement(
+          'div',
+          { className: 'sentence-word__label' + labelFitClass(displayText) },
+          displayText
+        );
         wordEl.appendChild(label);
       }
     } else {

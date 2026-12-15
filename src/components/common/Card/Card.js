@@ -1,6 +1,7 @@
 // src/components/common/Card/Card.js
 import { createElement } from '@utils/dom';
 import { renderCardImage } from './cardImage';
+import { labelFitClass } from '@utils/labelFit';
 
 export function createCard({
   id,
@@ -35,7 +36,8 @@ export function createCard({
   card.appendChild(bg);
 
   if (!isAdd && text) {
-    const label = createElement('div', { className: 'card__label' }, text);
+    // Длинное слово — меньшим шрифтом, чтобы подпись целиком влезала в карточку
+    const label = createElement('div', { className: 'card__label' + labelFitClass(text) }, text);
     if (styleColor) {
       label.style.backgroundColor = `${styleColor}33`; // ~20% opacity
       label.style.borderTopColor = styleColor;

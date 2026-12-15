@@ -89,11 +89,14 @@ export function renderCategories(
       el.appendChild(actionsEl);
     }
 
-    // Кнопка-булавка (📌): удержание 1.5 с закрепляет/открепляет категорию.
-    // Визуал и эффекты — как у булавок карточек в полоске фраз
-    // (.sentence-word__pin + attachHoldFeedback). Закреплённая категория
-    // блокирует переключение категорий и режимов (см. Say.handlers.js, modeGuard.js).
-    if (onPin) {
+    // Кнопка-булавка (📌): показывается только на АКТИВНОЙ категории —
+    // закрепить можно именно ту категорию, которая сейчас открыта
+    // (иначе легко закрепить «чужую» категорию и не найти булавку).
+    // Удержание 1.5 с закрепляет/открепляет. Визуал и эффекты — как у булавок
+    // карточек в полоске фраз (.sentence-word__pin + attachHoldFeedback).
+    // Закреплённая категория блокирует переключение категорий и режимов
+    // (см. Say.handlers.js, modeGuard.js).
+    if (onPin && isActive) {
       const pinBtn = createElement('button', {
         type: 'button',
         className: 'sentence-word__pin' + (cat.pinned ? ' sentence-word__pin--active' : ''),
@@ -104,11 +107,14 @@ export function renderCategories(
       });
       pinBtn.textContent = '📌';
 
-      // Пока булавку держат, она увеличивается до 300% и должна выходить
-      // за границы ряда категорий — временно снимаем обрезку у обёртки.
-      const wrap = container.parentElement;
-      const setWrapOverflow = (onHolding) => {
-        if (wrap) wrap.classList.toggle('categories-wrap--pin-holding', onHolding);
+      // Пока булавку держат, она увеличивается до 300%:
+      // - ряд категорий получает запас места сверху (padding-top), чтобы
+      //   булавка не срезалась прокручиваемой обёрткой;
+      // - чип с булавкой поднимается z-index'ом поверх соседних чипов.
+      // Так увеличенная булавка ничем не перекрывается.
+      const setPinPressing = (onHolding) => {
+        container.classList.toggle('categories--pin-holding', onHolding);
+        el.classList.toggle('category--pin-pressing', onHolding);
       };
 
       let lastPinHoldAt = 0;
@@ -118,13 +124,13 @@ export function renderCategories(
         ring: false,
         onDone: () => {
           lastPinHoldAt = Date.now();
-          setWrapOverflow(false);
+          setPinPressing(false);
           onPin(cat);
         },
       });
-      pinBtn.addEventListener('pointerdown', () => setWrapOverflow(true));
+      pinBtn.addEventListener('pointerdown', () => setPinPressing(true));
       ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) =>
-        pinBtn.addEventListener(ev, () => setWrapOverflow(false))
+        pinBtn.addEventListener(ev, () => setPinPressing(false))
       );
       on(pinBtn, 'click', (e) => {
         e.stopPropagation();

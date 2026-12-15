@@ -112,12 +112,16 @@
   background: var(--primary-light);
 }
 
-/* ПОЛНОЦЕННАЯ МИНИ-КАРТОЧКА (картинка + подпись) */
+/* ПОЛНОЦЕННАЯ МИНИ-КАРТОЧКА (картинка + подпись).
+   Фиксированная одинаковая ширина — все мини-карточки в полоске фраз
+   одинакового размера, независимо от длины слова */
 .sentence-word--card {
   flex-direction: column;
   gap: 0.125rem;
   padding: 0.375rem;
   border-radius: var(--radius-sm);
+  width: 6.75rem;
+  box-sizing: border-box;
 }
 
 .sentence-word__img {
@@ -144,10 +148,19 @@
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
-  max-width: 6rem;
+  width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Длинное слово — меньший шрифт, чтобы подпись целиком влезала
+   в мини-карточку фиксированной ширины (см. @utils/labelFit.js) */
+.sentence-word__label.label--sm {
+  font-size: 0.8125rem;
+}
+.sentence-word__label.label--xs {
+  font-size: 0.6875rem;
 }
 
 /* АКЦЕНТНОЕ СЛОВО (ЦВЕТНОЕ) */
