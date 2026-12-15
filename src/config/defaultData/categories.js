@@ -31,6 +31,12 @@ export const CATEGORIES = [
     wordType: 'noun',
     imagePath: 'cards/ptici/попугай.webp',
   },
+  {
+    id: 'cveta',
+    name: 'Цвета',
+    wordType: 'other',
+    imagePath: 'cards/cveta/красный.svg',
+  },
 ];
 
 // Справочник для умного поиска (оставляем без изменений, картинки тут не нужны)

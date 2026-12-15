@@ -36,6 +36,18 @@ export async function loadInitialState() {
       }
     }
 
+    // Одноразовое добавление: категория «Цвета» появляется в существующих
+    // профилях вместе с карточками из банка (тот же механизм, что и в 1.1.5:
+    // функция добавляет только категории, которых нет в профиле).
+    if (!data.colorsCategoryAdded) {
+      const addedCats = addMissingDefaultCategories(data);
+      data.colorsCategoryAdded = true;
+      if (addedCats > 0) {
+        await saveAppData(data);
+        logger.info(`Default categories added: ${addedCats}`);
+      }
+    }
+
     setState({
       currentProfileId: data.activeProfileId || null,
       globalSettings: { ...DEFAULT_GLOBAL_SETTINGS, ...(data.globalSettings || {}) },

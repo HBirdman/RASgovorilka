@@ -1,6 +1,7 @@
 // Сгенерировано автоматически
 import { BAGAZH } from './bagazh';
 import { BAZOVIE } from './bazovie';
+import { CVETA } from './cveta';
 import { DIKIE_ZVERI } from './dikie_zveri';
 import { DOM } from './dom';
 import { DOMASHNIE_ZHIVOTNIE } from './domashnie_zhivotnie';
@@ -36,6 +37,7 @@ import { UKRASHENIY } from './ukrasheniy';
 export const CARD_BANK = [
   ...BAGAZH,
   ...BAZOVIE,
+  ...CVETA,
   ...DIKIE_ZVERI,
   ...DOM,
   ...DOMASHNIE_ZHIVOTNIE,
