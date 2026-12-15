@@ -4,11 +4,13 @@ import { attachHoldFeedback } from '@utils/pressFeedback';
 import { createIcon } from '@utils/icon';
 import { logger } from '@utils/logger';
 
-// Порог долгого нажатия (мс) для открытия родительских зон.
+// Порог долгого нажатия (мс) для открытия родительских зон: единый
+// для карандаша и шестерёнки — обе кнопки реагируют на удержание
+// одинаково долго.
 // Схема кнопок единая: ОТКРЫТИЕ — только удержанием (с кольцевой анимацией),
 // ЗАКРЫТИЕ — нажатием по уже открытой зоне: и коротким тапом, и зажатием —
 // при зажатии анимации нет вовсе, закрытие срабатывает при отпускании кнопки.
-const HOLD_OPEN_DELAY = { edit: 800, gear: 500 };
+const HOLD_OPEN_DELAY = 800;
 
 export function createHeader({
   isEditing = false,
@@ -45,7 +47,7 @@ export function createHeader({
   // enabled: когда режим уже открыт (карандаш подсвечен), удержание не запускается —
   // ни кольца, ни звука, ни вибрации; закрытие срабатывает при отпускании кнопки.
   const editHold = attachHoldFeedback(editBtn, {
-    delay: HOLD_OPEN_DELAY.edit,
+    delay: HOLD_OPEN_DELAY,
     visualDelay: 150,
     enabled: () => !editBtn.classList.contains('active'),
     onDone: (e) => {
@@ -93,7 +95,7 @@ export function createHeader({
   // удержание не запускается — ни кольца, ни звука, ни вибрации; закрытие
   // срабатывает при отпускании кнопки.
   const gearHold = attachHoldFeedback(settingsBtn, {
-    delay: HOLD_OPEN_DELAY.gear,
+    delay: HOLD_OPEN_DELAY,
     visualDelay: 150,
     enabled: () => !settingsBtn.classList.contains('active'),
     onDone: (e) => {
