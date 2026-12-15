@@ -29,9 +29,7 @@ export function renderModeBar(
   });
   modes.push(...sortedVisible);
 
-  if (editingMode) {
-    modes.push({ id: 'general', label: 'Общие', icon: 'general', emoji: '⚙️' });
-  }
+  // Кнопка «Общие» вынесена в шапку (рядом с карандашом) — см. Header.js
 
   modes.forEach((mode) => {
     const btn = createElement('button', {

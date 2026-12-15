@@ -147,9 +147,11 @@ export function openSetupPasswordModal() {
 /**
  * Модалка ввода пароля для входа в режим редактирования.
  * После 3 неверных попыток — кулдаун 1 минута (переживает перезапуск).
+ * @param {Object} [opts]
+ * @param {string} [opts.title='Режим редактирования'] - заголовок окна
  * @returns {Promise<boolean>} true — пароль верный
  */
-export function openUnlockModal() {
+export function openUnlockModal({ title = 'Режим редактирования' } = {}) {
   return new Promise((resolve) => {
     let settled = false;
     let countdownStop = null;
@@ -200,7 +202,7 @@ export function openUnlockModal() {
     };
 
     const modal = new Modal({
-      title: 'Режим редактирования',
+      title,
       body,
       showCloseButton: true,
       buttons: [
@@ -239,11 +241,13 @@ export function openUnlockModal() {
  * Запрос доступа к режиму редактирования:
  * нет пароля — предлагаем установить (установка даёт допуск);
  * есть пароль — просим ввести.
+ * @param {Object} [opts]
+ * @param {string} [opts.title] - заголовок окна ввода ПИН-кода
  * @returns {Promise<boolean>} true — доступ разрешён
  */
-export async function requestEditAccess() {
+export async function requestEditAccess(opts = {}) {
   if (!hasParentPassword()) {
     return openSetupPasswordModal();
   }
-  return openUnlockModal();
+  return openUnlockModal(opts);
 }

@@ -72,6 +72,11 @@ export function subscribeToStore() {
       }
 
       if (changed.currentMode !== undefined) {
+        // Шестерёнка в шапке подсвечивается, когда открыт режим «Общие»
+        const genBtn = document.querySelector('.settings-fab');
+        if (genBtn) {
+          genBtn.classList.toggle('active', newState.currentMode === 'general');
+        }
         if (mainArea && document.contains(mainArea)) {
           renderContent(mainArea, newState.currentMode);
         }

@@ -9,6 +9,7 @@ import { ensureActiveProfile } from '@app/helpers/profileHelpers';
 import {
   createEditToggleHandler,
 } from '@app/handlers/profileHandlers';
+import { requestEditAccess } from '@components/ParentAccess/parentAccessModal';
 import { logger } from '@utils/logger';
 
 /**
@@ -34,9 +35,32 @@ export function renderApp() {
 
   const handleEditToggle = createEditToggleHandler();
 
+  // Кнопка-шестерёнка в шапке: общие настройки под родительским ПИН-кодом.
+  // После ввода ПИН переключаем режим — подписка стора сама перерисует
+  // панель режимов и контент (см. sync.js).
+  const handleGeneral = async () => {
+    const state = getState();
+    // Уже в «Общих» — повторный запрос ПИН не нужен
+    if (state.currentMode === 'general') return;
+    // Режим редактирования включён — родитель уже аутентифицирован,
+    // пропускаем без повторного ПИН
+    if (!state.editingMode) {
+      let allowed = false;
+      try {
+        allowed = await requestEditAccess({ title: 'Общие настройки' });
+      } catch (e) {
+        logger.error('parentAccess request error:', e);
+      }
+      if (!allowed) return;
+    }
+    changeMode('general');
+  };
+
   const { header, modeBarSlot } = createHeader({
     isEditing: state.editingMode,
+    isGeneral: state.currentMode === 'general',
     onEditToggle: handleEditToggle,
+    onGeneral: handleGeneral,
   });
   app.appendChild(header);
 

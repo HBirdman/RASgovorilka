@@ -5,7 +5,7 @@ import { createIcon } from '@utils/icon';
 import { toast } from '@utils/toast';
 import { logger } from '@utils/logger';
 
-export function createHeader({ isEditing = false, onEditToggle }) {
+export function createHeader({ isEditing = false, onEditToggle, onGeneral, isGeneral = false }) {
   const header = createElement('header', { className: 'app-header' });
 
   const backBtn = createElement('button', { className: 'back-btn hidden' }, '←');
@@ -42,7 +42,26 @@ export function createHeader({ isEditing = false, onEditToggle }) {
     },
   });
 
-  header.appendChild(editBtn);
+  // --- «Родительская зона»: карандаш (режим редактирования) + шестерёнка
+  // (общие настройки). Единая подложка визуально отделяет их от кнопок режимов.
+  const parentZone = createElement('div', { className: 'header-parent-zone' });
+  parentZone.appendChild(editBtn);
+
+  const settingsBtn = createElement('button', {
+    className: 'settings-fab' + (isGeneral ? ' active' : ''),
+    'aria-label': 'Общие настройки (нужен родительский ПИН-код)',
+    'data-log': 'general-button',
+    type: 'button',
+  });
+  settingsBtn.appendChild(
+    createIcon('general', { fallback: '⚙️', size: 22, className: 'settings-fab__icon' })
+  );
+  settingsBtn.addEventListener('click', () => {
+    if (onGeneral) onGeneral();
+  });
+  parentZone.appendChild(settingsBtn);
+
+  header.appendChild(parentZone);
 
   return { header, modeBarSlot, cleanupEditLongPress: editHold.cleanup };
 }

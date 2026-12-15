@@ -15,7 +15,22 @@
   display: none;
 }
 
-/* Кнопка режима редактирования: крупная, обособлена от панели режимов (без наложения) */
+/* «Родительская зона» шапки: карандаш + шестерёнка на единой подложке.
+   Визуально отделяет служебные кнопки от детских кнопок режимов */
+.header-parent-zone {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  padding: 5px;
+  background: var(--bg-lighter);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+/* Кнопка режима редактирования: крупная, в едином стиле с шестерёнкой */
 .edit-fab {
   flex-shrink: 0;
   border: 2px solid var(--border);
@@ -29,7 +44,6 @@
   justify-content: center;
   background: var(--surface);
   padding: 0;
-  margin-left: 4px;
   transition:
     transform 0.12s ease,
     background 0.2s,
@@ -49,6 +63,46 @@
 }
 
 .edit-fab__icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Кнопка «Общие настройки» (шестерёнка): тот же размер и стиль, что и карандаш */
+.settings-fab {
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  padding: 0;
+  transition:
+    transform 0.12s ease,
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.settings-fab:active {
+  transform: scale(0.85);
+}
+
+.settings-fab.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.25);
+}
+
+.settings-fab__icon {
   width: 22px;
   height: 22px;
   object-fit: contain;
