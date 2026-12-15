@@ -1,7 +1,7 @@
 // src/config/defaultData/index.js
 import { uid } from '@utils/id';
 import { autoDetectCard } from '@utils/inflect';
-import { CATEGORIES } from './categories';
+import { CATEGORIES, FAVORITES_CATEGORY_ID } from './categories';
 import { CARD_BANK } from '@config/cardBank';
 import { QUICK_BUTTONS } from './quickButtons';
 import { YESNO_BUTTONS } from './yesnoButtons';
@@ -98,7 +98,10 @@ export function createDefaultProfile(name = 'дом', icon = 'profile-default') 
   }
 
   const learningSettings = JSON.parse(JSON.stringify(DEFAULT_LEARNING_SETTINGS));
-  const categoryIds = categories.map((c) => c.id);
+  // «Избранное» — личная подборка пользователя и в обучающие игры не входит
+  const categoryIds = categories
+    .filter((c) => c.id !== FAVORITES_CATEGORY_ID)
+    .map((c) => c.id);
   learningSettings.quiz.categoryIds = [...categoryIds];
   learningSettings.guess.categoryIds = [...categoryIds];
   learningSettings.sorting.categoryIds = [...categoryIds];
@@ -187,6 +190,7 @@ export function repairEmptyCategories(appData) {
  * также попадают в списки categoryIds настроек обучения и игр (если они есть
  * в профиле). Вызывается при загрузке данных и больше не выполняется
  * (флаги defaultCategories115Added / colorsCategoryAdded в appData).
+ * Категория «Избранное» здесь НЕ обрабатывается — см. ensureFavoritesCategory.
  *
  * @param {Object} appData данные из IndexedDB
  * @returns {number} сколько категорий добавлено суммарно по всем профилям
@@ -201,8 +205,12 @@ export function addMissingDefaultCategories(appData) {
     const existingIds = new Set(
       profile.categories.map((c) => String(c.id || '').toLowerCase())
     );
+    // «Избранное» обрабатывает отдельная миграция ensureFavoritesCategory:
+    // она создаёт категорию пустой и всегда ставит её в начало списка.
     const missing = CATEGORIES.filter(
-      (cat) => !existingIds.has(String(cat.id || '').toLowerCase())
+      (cat) =>
+        String(cat.id || '').toLowerCase() !== FAVORITES_CATEGORY_ID &&
+        !existingIds.has(String(cat.id || '').toLowerCase())
     );
     if (missing.length === 0) continue;
 
@@ -225,4 +233,48 @@ export function addMissingDefaultCategories(appData) {
   }
 
   return added;
+}
+
+/**
+ * Одноразовый ремонт: категория «Избранное» всегда ПЕРВАЯ в списке категорий.
+ * Если категории нет в профиле — она создаётся пустой (её карточки пользователь
+ * добавляет кнопкой «+» в режиме редактирования, а не из банка). Если категория
+ * есть, но стоит не первой — переносится в начало списка. Вызывается при загрузке
+ * данных и больше не выполняется (флаг favoritesCategoryAdded в appData).
+ *
+ * @param {Object} appData данные из IndexedDB
+ * @returns {number} сколько профилей изменено
+ */
+export function ensureFavoritesCategory(appData) {
+  if (!appData || !Array.isArray(appData.profiles)) return 0;
+  let fixed = 0;
+
+  for (const profile of appData.profiles) {
+    if (!profile || !Array.isArray(profile.categories) || !profile.cards) continue;
+
+    let fav = profile.categories.find(
+      (c) => String(c.id || '').toLowerCase() === FAVORITES_CATEGORY_ID
+    );
+
+    if (!fav) {
+      fav = {
+        id: FAVORITES_CATEGORY_ID,
+        name: 'Избранное',
+        wordType: 'other',
+        imagePath: 'cards/izbrannoe/избранное.svg',
+      };
+      profile.categories.unshift(fav);
+      profile.cards[FAVORITES_CATEGORY_ID] = [];
+      fixed += 1;
+    }
+
+    const idx = profile.categories.indexOf(fav);
+    if (idx > 0) {
+      profile.categories.splice(idx, 1);
+      profile.categories.unshift(fav);
+      fixed += 1;
+    }
+  }
+
+  return fixed;
 }

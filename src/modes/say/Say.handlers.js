@@ -19,7 +19,8 @@ export function createSayHandlers(ctx) {
       onCategorySelect,
       handleCategoryEdit,
       handleCategoryReorder,
-      onCategoryCreated
+      onCategoryCreated,
+      handleCategoryPin
     );
   }
 
@@ -50,6 +51,20 @@ export function createSayHandlers(ctx) {
   }
 
   function onCategorySelect(categoryId) {
+    const state = getState();
+
+    // Закреплённая булавкой категория блокирует переключение на другую
+    // категорию (в т.ч. свайпы по карточкам).
+    // Тап по самой закреплённой категории разрешён.
+    const currentId = state.currentCategoryId;
+    if (currentId && categoryId !== currentId) {
+      const current = profile.categories.find((c) => c.id === currentId);
+      if (current && current.pinned) {
+        toast('Категория закреплена булавкой — сначала открепите её');
+        return;
+      }
+    }
+
     setState({ currentCategoryId: categoryId });
     renderCategoriesWrapper(categoryId);
     renderCardsWrapper(categoryId);
@@ -58,6 +73,18 @@ export function createSayHandlers(ctx) {
     if (el && el.scrollIntoView) {
       el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
+  }
+
+  function handleCategoryPin(category) {
+    category.pinned = !category.pinned;
+    saveProfile(profile);
+    const state = getState();
+    renderCategoriesWrapper(state.currentCategoryId);
+    toast(
+      category.pinned
+        ? 'Категория закреплена: переключение категорий и режимов заблокировано'
+        : 'Категория откреплена'
+    );
   }
 
   function onCategoryCreated(newCategoryId) {

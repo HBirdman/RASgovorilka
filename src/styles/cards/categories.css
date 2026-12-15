@@ -114,6 +114,30 @@
   transform: scale(0.9);
 }
 
+/* === Булавка категории (📌) ===
+   Визуал — те же классы .sentence-word__pin / --active, что и у булавок
+   карточек в полоске фраз (sentence-bar.css). Здесь только позиционные
+   уточнения внутри ряда категорий. */
+
+/* Во время удержания булавка увеличивается до 300% и должна выходить
+   за границы ряда — временно снимаем обрезку у прокручиваемой обёртки */
+.categories-wrap--pin-holding {
+  overflow: visible;
+}
+
+/* Закреплённая категория — жёлтая обводка, как закреплённое слово */
+.categories .category.category--pinned {
+  border-color: #e0a800;
+  box-shadow: 0 0 0 2px rgba(224, 168, 0, 0.25);
+}
+
+/* В режиме редактирования справа появляется карандаш — булавку немного
+   сдвигаем, чтобы они не перекрывались */
+.category.edit-mode .sentence-word__pin {
+  top: -0.75rem;
+  right: -0.25rem;
+}
+
 /* === Drag & Drop (Pointer Events) === */
 
 body.editing-mode .category:not(.category-add) {
@@ -246,4 +270,28 @@ body.editing-mode .category:not(.category-add) {
   margin: 0 auto; /* чтобы был по центру */
   border: 2px dashed var(--border); /* пунктирная рамка, как у загрузки */
   background: var(--bg);
+}
+
+/* === Пикер выбора карточек для «Избранного» (Say.favoritesPicker.js) ===
+   Базовые стили берёт у .bank-picker (preview.css), здесь — доработки:
+   превью рисуется через renderCardImage в div, а не в <img>. */
+
+.fav-picker__img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.fav-picker__img .card-img-letter {
+  font-size: 28px;
+}
+
+.fav-picker__icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }

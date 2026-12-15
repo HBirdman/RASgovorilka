@@ -2,8 +2,9 @@
 import { createHeader } from '@components/Header/Header';
 import { renderModeBar } from '@components/ModeBar/ModeBar';
 import { createMainArea } from '@components/MainArea/MainArea';
-import { getState, setState } from '@state/store';
+import { getState } from '@state/store';
 import { renderContent } from './contentRenderer';
+import { changeMode } from '@state/modeGuard';
 import { ensureActiveProfile } from '@app/helpers/profileHelpers';
 import {
   createEditToggleHandler,
@@ -48,8 +49,9 @@ export function renderApp() {
     modeBarSlot,
     state.currentMode,
     (modeId) => {
+      // Закреплённая категория блокирует переключение режимов
+      if (!changeMode(modeId)) return;
       logger.info(`Mode selected: ${modeId}`);
-      setState({ currentMode: modeId });
       renderContent(mainArea, modeId);
     },
     state.editingMode,

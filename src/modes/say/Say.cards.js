@@ -5,7 +5,9 @@ import { getState } from '@state/store';
 import { uid } from '@utils/id';
 import { toast } from '@utils/toast';
 import { openCardEditor } from './Say.editor';
+import { openFavoritesPicker } from './Say.favoritesPicker';
 import { saveProfile } from '@storage/appStorage';
+import { FAVORITES_CATEGORY_ID } from '@config/defaultData/categories';
 
 export function renderCards(container, profile, categoryId, onCardClick, onReorder) {
   // Снимаем предыдущий cleanup карточек
@@ -52,7 +54,15 @@ export function renderCards(container, profile, categoryId, onCardClick, onReord
   const eventsCleanup = attachGridEvents(grid, {
     onClick: (id) => {
       if (id === 'add') {
-        createNewCard();
+        // В «Избранном» кнопка «+» добавляет существующие карточки из
+        // библиотеки (пикер), а не создаёт новую пустую карточку.
+        if (categoryId === FAVORITES_CATEGORY_ID) {
+          openFavoritesPicker(profile, {
+            onAdded: () => renderCards(container, profile, categoryId, onCardClick, onReorder),
+          });
+        } else {
+          createNewCard();
+        }
         return;
       }
 

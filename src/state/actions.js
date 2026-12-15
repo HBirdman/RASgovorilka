@@ -5,6 +5,7 @@ import {
   createDefaultProfile,
   repairEmptyCategories,
   addMissingDefaultCategories,
+  ensureFavoritesCategory,
 } from '@config/defaultData';
 import { DEFAULT_GLOBAL_SETTINGS } from '@config/defaultData/defaultSettings';
 import { logger } from '@utils/logger';
@@ -45,6 +46,18 @@ export async function loadInitialState() {
       if (addedCats > 0) {
         await saveAppData(data);
         logger.info(`Default categories added: ${addedCats}`);
+      }
+    }
+
+    // Одноразовое добавление: категория «Избранное» — всегда ПЕРВАЯ в списке.
+    // Создаётся пустой: пользователь наполняет её кнопкой «+» в режиме
+    // редактирования, выбирая карточки из библиотеки (Say.favoritesPicker.js).
+    if (!data.favoritesCategoryAdded) {
+      const fixed = ensureFavoritesCategory(data);
+      data.favoritesCategoryAdded = true;
+      if (fixed > 0) {
+        await saveAppData(data);
+        logger.info(`Favorites category ensured: ${fixed}`);
       }
     }
 

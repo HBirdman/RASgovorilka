@@ -1,5 +1,17 @@
 // src/config/defaultData/categories.js
+
+// «Избранное» — всегда ПЕРВАЯ категория в списке. Её карточки не собираются
+// из банка: пользователь наполняет категорию кнопкой «+» в режиме редактирования,
+// выбирая существующие карточки из библиотеки (см. Say.favoritesPicker.js).
+export const FAVORITES_CATEGORY_ID = 'izbrannoe';
+
 export const CATEGORIES = [
+  {
+    id: FAVORITES_CATEGORY_ID,
+    name: 'Избранное',
+    wordType: 'other',
+    imagePath: 'cards/izbrannoe/избранное.svg',
+  },
   {
     id: 'potrebnosti',
     name: 'Потребности',

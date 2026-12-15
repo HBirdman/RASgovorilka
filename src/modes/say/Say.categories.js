@@ -1,9 +1,11 @@
 // src/modes/say/Say.categories.js
-import { createElement, clear } from '@utils/dom';
+import { createElement, clear, on } from '@utils/dom';
 import { makeSortable } from '@utils/dragdrop';
 import { openCategoryCreateModal } from './Say.categoryCreate';
 import { getState } from '@state/store';
 import { getImageUrl } from '@services/image';
+import { attachHoldFeedback } from '@utils/pressFeedback';
+import { toast } from '@utils/toast';
 import { logger } from '@utils/logger';
 import { createIcon } from '@utils/icon';
 
@@ -14,7 +16,8 @@ export function renderCategories(
   onSelect,
   onEdit,
   onReorder,
-  onCreated
+  onCreated,
+  onPin
 ) {
   logger.debug('🔄 Rendering Categories');
 
@@ -36,6 +39,7 @@ export function renderCategories(
     if (isActive) classes.push('active');
     if (cat.hidden && editing) classes.push('category-hidden');
     if (editing) classes.push('edit-mode');
+    if (cat.pinned) classes.push('category--pinned');
 
     const el = createElement('div', {
       className: classes.join(' '),
@@ -85,6 +89,57 @@ export function renderCategories(
       el.appendChild(actionsEl);
     }
 
+    // Кнопка-булавка (📌): удержание 1.5 с закрепляет/открепляет категорию.
+    // Визуал и эффекты — как у булавок карточек в полоске фраз
+    // (.sentence-word__pin + attachHoldFeedback). Закреплённая категория
+    // блокирует переключение категорий и режимов (см. Say.handlers.js, modeGuard.js).
+    if (onPin) {
+      const pinBtn = createElement('button', {
+        type: 'button',
+        className: 'sentence-word__pin' + (cat.pinned ? ' sentence-word__pin--active' : ''),
+        'aria-label': cat.pinned
+          ? 'Открепить категорию (удерживать булавку)'
+          : 'Закрепить категорию (удерживать булавку)',
+        'data-log': `category-pin:${cat.id}`,
+      });
+      pinBtn.textContent = '📌';
+
+      // Пока булавку держат, она увеличивается до 300% и должна выходить
+      // за границы ряда категорий — временно снимаем обрезку у обёртки.
+      const wrap = container.parentElement;
+      const setWrapOverflow = (onHolding) => {
+        if (wrap) wrap.classList.toggle('categories-wrap--pin-holding', onHolding);
+      };
+
+      let lastPinHoldAt = 0;
+      attachHoldFeedback(pinBtn, {
+        delay: 1500,
+        scaleTo: 3,
+        ring: false,
+        onDone: () => {
+          lastPinHoldAt = Date.now();
+          setWrapOverflow(false);
+          onPin(cat);
+        },
+      });
+      pinBtn.addEventListener('pointerdown', () => setWrapOverflow(true));
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) =>
+        pinBtn.addEventListener(ev, () => setWrapOverflow(false))
+      );
+      on(pinBtn, 'click', (e) => {
+        e.stopPropagation();
+        // Клик сразу после завершённого удержания игнорируем
+        if (Date.now() - lastPinHoldAt < 500) return;
+        toast(
+          cat.pinned
+            ? 'Чтобы открепить категорию, удерживайте булавку'
+            : 'Чтобы закрепить категорию, удерживайте булавку'
+        );
+      });
+
+      el.appendChild(pinBtn);
+    }
+
     // Долгое нажатие по категории отключено (в 1.1.5): раньше оно открывало
     // редактор карточки вне режима редактирования, что путало пользователя.
 
@@ -111,7 +166,8 @@ export function renderCategories(
             onSelect,
             onEdit,
             onReorder,
-            onCreated
+            onCreated,
+            onPin
           );
         }
       });

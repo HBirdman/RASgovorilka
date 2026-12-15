@@ -6,6 +6,7 @@ import { confirm } from '@utils/dialog';
 import { saveProfile } from '@storage/appStorage';
 import { markForReset } from '@storage/db';
 import { renderModeBar } from '@components/ModeBar/ModeBar';
+import { changeMode } from '@state/modeGuard';
 import { openExportDialog } from './components/ExportDialog';
 import { applyAutoInflectToAllCards } from '@utils/inflect';
 import { logger } from '@utils/logger';
@@ -23,7 +24,8 @@ function updateModeBar() {
     container,
     state.currentMode,
     (modeId) => {
-      setState({ currentMode: modeId });
+      // Закреплённая категория блокирует переключение режимов
+      changeMode(modeId);
     },
     state.editingMode,
     state.hiddenModes || [],

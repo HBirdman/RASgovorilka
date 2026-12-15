@@ -1,9 +1,10 @@
 // src/app/sync.js
-import { subscribe, setState } from '@state/store';
+import { subscribe } from '@state/store';
 import { renderModeBar } from '@components/ModeBar/ModeBar';
 import { renderContent } from './render';
 import { renderProfileIcon } from '@utils/profileIcon';
 import { getActiveProfile } from '@state/actions';
+import { changeMode } from '@state/modeGuard';
 import { logger } from '@utils/logger';
 
 let modeBarSlot = null;
@@ -63,7 +64,7 @@ export function subscribeToStore() {
         renderModeBar(
           modeBarSlot,
           newState.currentMode,
-          (modeId) => setState({ currentMode: modeId }),
+          (modeId) => changeMode(modeId),
           newState.editingMode,
           newState.hiddenModes || [],
           newState.modeOrder || []

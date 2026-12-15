@@ -4,6 +4,7 @@ import { createElement, clear } from '@utils/dom';
 import { ModeOrderList } from '@components/common/Settings/ModeOrderList';
 import { getState, setState } from '@state/store';
 import { savePersistentState } from '@state/actions';
+import { changeMode } from '@state/modeGuard';
 import { saveProfile } from '@storage/appStorage';
 import { MODES } from '@config/modes';
 import { toast } from '@utils/toast';
@@ -47,7 +48,8 @@ export function openModeManager(onClose) {
       container,
       state.currentMode,
       (modeId) => {
-        setState({ currentMode: modeId });
+        // Закреплённая категория блокирует переключение режимов
+        changeMode(modeId);
       },
       state.editingMode,
       state.hiddenModes || [],
