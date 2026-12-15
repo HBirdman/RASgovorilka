@@ -29,7 +29,7 @@ export const BAZOVIE = [
     wordType: null,
     gender: null,
     synonyms: [],
-    variants: ['дай_2.webp'],
+    variants: ['дай_2.webp', 'дай_3.webp'],
   },
   {
     word: 'не знаю',

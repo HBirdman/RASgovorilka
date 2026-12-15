@@ -49,7 +49,7 @@ export const POTREBNOSTI = [
     wordType: 'verb',
     gender: null,
     synonyms: ['вода', 'плавать'],
-    variants: ['купаться_2.webp'],
+    variants: ['купаться_2.webp', 'купаться_3.webp'],
   },
   {
     word: 'обед',
@@ -69,7 +69,7 @@ export const POTREBNOSTI = [
     wordType: 'verb',
     gender: null,
     synonyms: ['утро', 'вставать'],
-    variants: ['просыпаться_2.webp', 'просыпаться_2.webp'],
+    variants: ['просыпаться_2.webp', 'просыпаться_3.webp', 'просыпаться_4.webp'],
   },
   {
     word: 'расчесыватся',
@@ -99,7 +99,7 @@ export const POTREBNOSTI = [
     wordType: 'verb',
     gender: null,
     synonyms: ['сон', 'кровать'],
-    variants: ['спать_2.webp', 'спать_2.webp'],
+    variants: ['спать_2.webp', 'спать_3.webp', 'спать_4.webp'],
   },
   {
     word: 'туалет',

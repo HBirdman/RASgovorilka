@@ -119,7 +119,7 @@ export const OVOSHI = [
     wordType: 'noun',
     gender: 'm',
     synonyms: ['овощ', 'острый'],
-    variants: [],
+    variants: ['перец_2.webp'],
   },
   {
     word: 'помидор',

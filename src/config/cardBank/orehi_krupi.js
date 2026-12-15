@@ -69,7 +69,7 @@ export const OREHI_KRUPI = [
     wordType: 'noun',
     gender: 'm',
     synonyms: ['семечко', 'плод', 'скорлупа'],
-    variants: [],
+    variants: ['орех_2.webp'],
   },
   {
     word: 'пшено',

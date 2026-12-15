@@ -125,7 +125,7 @@ export function createImagePicker(source, options = {}, onChange, onRemove) {
       localSource.variants.length > 0 &&
       localSource.category
     ) {
-      const allImages = [localSource.filename, ...(localSource.variants || []).slice(0, 3)].filter(
+      const allImages = [localSource.filename, ...(localSource.variants || [])].filter(
         Boolean
       );
 

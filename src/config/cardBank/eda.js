@@ -129,7 +129,7 @@ export const EDA = [
     wordType: 'noun',
     gender: 'm',
     synonyms: ['напиток', 'молочное'],
-    variants: [],
+    variants: ['кефир_2.webp'],
   },
   {
     word: 'колбаса',
@@ -139,17 +139,7 @@ export const EDA = [
     wordType: 'noun',
     gender: 'f',
     synonyms: ['еда', 'мясо'],
-    variants: [],
-  },
-  {
-    word: 'колбасака',
-    filename: 'колбасака.webp',
-    category: 'eda',
-    emoji: '🖼️',
-    wordType: null,
-    gender: null,
-    synonyms: [],
-    variants: [],
+    variants: ['колбаса_2.webp'],
   },
   {
     word: 'котлета',
@@ -249,7 +239,7 @@ export const EDA = [
     wordType: 'noun',
     gender: 'n',
     synonyms: ['еда', 'жир'],
-    variants: [],
+    variants: ['масло_2.webp'],
   },
   {
     word: 'молоко',
@@ -259,7 +249,7 @@ export const EDA = [
     wordType: 'noun',
     gender: 'n',
     synonyms: ['напиток', 'белое'],
-    variants: [],
+    variants: ['молоко_2.webp'],
   },
   {
     word: 'мюсли',

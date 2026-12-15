@@ -1,7 +1,7 @@
 {
   "name": "rasgovorilka",
   "private": true,
-  "version": "1.1.5-fork",
+  "version": "1.1.6-fork",
   "type": "module",
   "license": "GPL-3.0-or-later",
   "description": "РАСговорилка — бесплатный коммуникатор для детей с РАС",
