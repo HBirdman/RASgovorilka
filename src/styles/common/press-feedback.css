@@ -1,38 +1,88 @@
 /* src/styles/common/press-feedback.css
  *
  * Явный отклик долгого нажатия (кнопка-карандаш, булавка и т.п.):
- * кнопка «продавливается», а круговая подсветка заполняет её за время удержания.
- * Длительность задаётся CSS-переменной --lp-duration из JS.
+ * - кнопка «продавливается» или увеличивается (--lp-scale задаёт JS:
+ *   0.93 — нажатие, 3 — булавка до 300%);
+ * - кольцо-прогресс заполняется по кругу (0°→360°) за время удержания
+ *   (--lp-duration из JS) и больше кнопки на 60% — выходит за её границы
+ *   (--lp-size из JS);
+ * - мягкое гало растёт параллельно — движение видно даже там, где
+ *   анимация --lp-progress не поддерживается.
  */
 
-.lp-holdable.is-holding {
-  transform: scale(0.93);
-  transition: transform 0.1s ease;
+/* Регистрируем кастомное свойство, чтобы conic-gradient плавно анимировался */
+@property --lp-progress {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
 }
 
-.lp-holdable.is-holding::after {
+.lp-holdable.is-holding {
+  transform: scale(var(--lp-scale, 0.93));
+  transition: transform 0.12s ease;
+  /* увеличенная кнопка и кольцо — поверх соседних карточек */
+  z-index: 10;
+}
+
+/* Мягкое гало: растёт за время удержания */
+.lp-holdable.is-holding.lp-ring-on::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  left: 50%;
+  top: 50%;
+  width: var(--lp-size, 160%);
+  height: var(--lp-size, 160%);
+  margin-left: calc(var(--lp-size, 160%) / -2);
+  margin-top: calc(var(--lp-size, 160%) / -2);
+  border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(76, 175, 80, 0.55) 0%,
-    rgba(76, 175, 80, 0.4) 60%,
-    rgba(76, 175, 80, 0.28) 100%
+    rgba(76, 175, 80, 0.5) 0%,
+    rgba(76, 175, 80, 0.22) 65%,
+    transparent 100%
   );
-  transform-origin: center;
-  animation: lp-fill var(--lp-duration, 800ms) linear forwards;
+  animation: lp-halo var(--lp-duration, 800ms) linear forwards;
   pointer-events: none;
 }
 
-@keyframes lp-fill {
+/* Кольцо-прогресс: сектор заполняется по кругу от 0 до 360° */
+.lp-holdable.is-holding.lp-ring-on::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--lp-size, 160%);
+  height: var(--lp-size, 160%);
+  margin-left: calc(var(--lp-size, 160%) / -2);
+  margin-top: calc(var(--lp-size, 160%) / -2);
+  border-radius: 50%;
+  background: conic-gradient(
+    rgba(56, 142, 60, 0.9) calc(var(--lp-progress) * 1turn),
+    rgba(76, 175, 80, 0.18) 0turn
+  );
+  /* вырезаем центр — остаётся кольцо */
+  -webkit-mask: radial-gradient(circle, transparent 55%, #000 57%);
+  mask: radial-gradient(circle, transparent 55%, #000 57%);
+  animation: lp-progress var(--lp-duration, 800ms) linear forwards;
+  pointer-events: none;
+}
+
+@keyframes lp-progress {
   from {
-    transform: scale(0.15);
-    opacity: 0.95;
+    --lp-progress: 0;
   }
   to {
-    transform: scale(1.6);
-    opacity: 0.3;
+    --lp-progress: 1;
+  }
+}
+
+@keyframes lp-halo {
+  from {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0.45;
   }
 }

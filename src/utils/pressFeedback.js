@@ -59,17 +59,25 @@ function vibrate(pattern) {
 }
 
 /**
- * Долгое нажатие с явным откликом (звук + вибрация + CSS-анимация заполнения).
+ * Долгое нажатие с явным откликом (звук + вибрация + CSS-анимация).
+ *
+ * Визуал настраивается:
+ * - scaleTo — масштаб кнопки во время удержания (0.93 — «продавливание»,
+ *   3 — булавка увеличивается до 300%);
+ * - ring — показывать кольцо-прогресс и гало вокруг кнопки (по умолчанию да).
+ *   Кольцо заполняется по кругу за время удержания и выходит за границы кнопки.
  *
  * @param {HTMLElement} element элемент для удержания
  * @param {Object} opts
  * @param {number}   opts.delay     длительность удержания в мс (по умолчанию 800)
  * @param {number}   opts.threshold макс. смещение пальца в px, чтобы отменить (по умолчанию 10)
+ * @param {number}   opts.scaleTo   масштаб кнопки при удержании (по умолчанию 0.93)
+ * @param {boolean}  opts.ring      показывать кольцо-прогресс (по умолчанию true)
  * @param {Function} opts.onDone    колбэк по завершении долгого нажатия
  * @returns {{ wasFired: () => boolean, cleanup: () => void }}
  *          wasFired() — было ли завершённое долгое нажатие (чтобы подавить click после него)
  */
-export function attachHoldFeedback(element, { delay = 800, threshold = 10, onDone } = {}) {
+export function attachHoldFeedback(element, { delay = 800, threshold = 10, scaleTo = 0.93, ring = true, onDone } = {}) {
   let timer = null;
   let startX = 0;
   let startY = 0;
@@ -83,13 +91,24 @@ export function attachHoldFeedback(element, { delay = 800, threshold = 10, onDon
     element.style.position = 'relative';
   }
 
-  const stopVisual = () => element.classList.remove('is-holding');
+  const stopVisual = () => {
+    element.classList.remove('is-holding');
+    element.classList.remove('lp-ring-on');
+  };
 
   const start = (e) => {
     startX = e.clientX;
     startY = e.clientY;
     fired = false;
     element.style.setProperty('--lp-duration', `${delay}ms`);
+    element.style.setProperty('--lp-scale', String(scaleTo));
+    if (ring) {
+      // Кольцо-прогресс больше кнопки на 60% — выходит за её границы
+      const rect = element.getBoundingClientRect();
+      const size = Math.round(Math.max(rect.width, rect.height) * 1.6);
+      element.style.setProperty('--lp-size', `${size}px`);
+      element.classList.add('lp-ring-on');
+    }
     element.classList.add('is-holding');
     playHoldStart();
     vibrate(20);

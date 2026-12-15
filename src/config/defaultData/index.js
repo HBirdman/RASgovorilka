@@ -179,3 +179,50 @@ export function repairEmptyCategories(appData) {
 
   return fixed;
 }
+
+/**
+ * Одноразовый ремонт: в профиль добавляются категории, которые есть в CATEGORIES,
+ * но отсутствуют в профиле (например, «Домашние животные» и «Птицы», добавленные
+ * в 1.1.5), — вместе с карточками из банка. Новые категории также попадают в
+ * списки categoryIds настроек обучения и игр (если они есть в профиле).
+ * Вызывается при загрузке данных и больше не выполняется
+ * (флаг defaultCategories115Added в appData).
+ *
+ * @param {Object} appData данные из IndexedDB
+ * @returns {number} сколько категорий добавлено суммарно по всем профилям
+ */
+export function addMissingDefaultCategories(appData) {
+  if (!appData || !Array.isArray(appData.profiles)) return 0;
+  let added = 0;
+
+  for (const profile of appData.profiles) {
+    if (!profile || !Array.isArray(profile.categories) || !profile.cards) continue;
+
+    const existingIds = new Set(
+      profile.categories.map((c) => String(c.id || '').toLowerCase())
+    );
+    const missing = CATEGORIES.filter(
+      (cat) => !existingIds.has(String(cat.id || '').toLowerCase())
+    );
+    if (missing.length === 0) continue;
+
+    for (const cat of missing) {
+      const newCat = { ...cat };
+      profile.categories.push(newCat);
+      profile.cards[newCat.id] = buildCardsForCategory(newCat);
+      added += 1;
+
+      const lists = [
+        profile.learningSettings?.quiz?.categoryIds,
+        profile.learningSettings?.guess?.categoryIds,
+        profile.learningSettings?.sorting?.categoryIds,
+        profile.gamesSettings?.memory?.categoryIds,
+      ];
+      for (const list of lists) {
+        if (Array.isArray(list) && !list.includes(newCat.id)) list.push(newCat.id);
+      }
+    }
+  }
+
+  return added;
+}

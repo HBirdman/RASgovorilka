@@ -2,12 +2,10 @@
 import { getState, setState } from '@state/store';
 import { saveProfile } from '@storage/appStorage';
 import { toast } from '@utils/toast';
-import { uid } from '@utils/id';
 import { renderCategories } from './Say.categories';
 import { renderCards } from './Say.cards';
 import { renderQuickButtons } from '@modes/common/quickButtons';
 import { openCategoryEditor } from './Say.categoryEditor';
-import { openCardEditor } from './Say.editor';
 import { addWord, removeWord, clearSentence, speakSentence } from '@modes/common/sentence';
 
 export function createSayHandlers(ctx) {
@@ -21,8 +19,7 @@ export function createSayHandlers(ctx) {
       onCategorySelect,
       handleCategoryEdit,
       handleCategoryReorder,
-      onCategoryCreated,
-      handleCategoryLongPress // Передаем обработчик долгого тапа
+      onCategoryCreated
     );
   }
 
@@ -121,34 +118,6 @@ export function createSayHandlers(ctx) {
     saveProfile(profile);
     const state = getState();
     renderCategoriesWrapper(state.currentCategoryId);
-  }
-
-  function handleCategoryLongPress(categoryId) {
-    const state = getState();
-    if (state.editingMode) return;
-
-    if (state.currentCategoryId !== categoryId) {
-      onCategorySelect(categoryId);
-    }
-
-    const newCard = { id: uid(), text: '', emoji: '', wordType: 'noun', forms: {} };
-
-    openCardEditor(
-      newCard,
-      (savedCard, done) => {
-        if (!savedCard.text.trim()) {
-          toast('Введите текст', 'error');
-          return;
-        }
-        profile.cards[categoryId].push(savedCard);
-        saveProfile(profile);
-        renderCardsWrapper(categoryId);
-        toast('Карточка добавлена');
-        done();
-      },
-      null,
-      { targetCategoryId: categoryId, isNew: true }
-    );
   }
 
   function onCardClick(cardId, categoryId) {

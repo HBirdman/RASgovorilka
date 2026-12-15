@@ -79,37 +79,45 @@ export function renderSentenceBar(container, words, onRemove, onSpeak, onClear, 
       if (onRemove) onRemove(index);
     });
 
-    // Кнопка-булавка: тап — закрепить, долгое нажатие — открепить.
+    // Кнопка-булавка: удержание (500 мс) и закрепляет, и открепляет карточку.
+    // Во время удержания булавка увеличивается до 300%, по завершении — звук.
     // Закреплённая карточка не удаляется при «Очистить» и не убирается тапом.
     if (onPin) {
       const pinBtn = createElement('button', {
         className: 'sentence-word__pin' + (wordObj.pinned ? ' sentence-word__pin--active' : ''),
-        'aria-label': wordObj.pinned ? 'Открепить карточку (удерживать)' : 'Закрепить карточку',
+        'aria-label': wordObj.pinned
+          ? 'Открепить карточку (удерживать булавку)'
+          : 'Закрепить карточку (удерживать булавку)',
         'data-log': `sentence-pin:${index}`,
       });
       pinBtn.textContent = '📌';
 
-      if (wordObj.pinned) {
-        let lastPinHoldAt = 0;
-        attachHoldFeedback(pinBtn, {
-          delay: 800,
-          onDone: () => {
-            lastPinHoldAt = Date.now();
-            onPin(index);
-          },
-        });
-        on(pinBtn, 'click', (e) => {
-          e.stopPropagation();
-          // Клик сразу после долгого нажатия игнорируем
-          if (Date.now() - lastPinHoldAt < 500) return;
-          toast('Чтобы открепить, удерживайте булавку');
-        });
-      } else {
-        on(pinBtn, 'click', (e) => {
-          e.stopPropagation();
+      let lastPinHoldAt = 0;
+      attachHoldFeedback(pinBtn, {
+        delay: 500,
+        scaleTo: 3,
+        ring: false,
+        onDone: () => {
+          lastPinHoldAt = Date.now();
           onPin(index);
-        });
-      }
+        },
+      });
+      // Пока булавка держат, разрешаем ей выйти за границы полоски фраз
+      const setBarOverflow = (on) => bar.classList.toggle('sentence-bar--pin-holding', on);
+      pinBtn.addEventListener('pointerdown', () => setBarOverflow(true));
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) =>
+        pinBtn.addEventListener(ev, () => setBarOverflow(false))
+      );
+      on(pinBtn, 'click', (e) => {
+        e.stopPropagation();
+        // Клик сразу после завершённого удержания игнорируем
+        if (Date.now() - lastPinHoldAt < 500) return;
+        toast(
+          wordObj.pinned
+            ? 'Чтобы открепить, удерживайте булавку'
+            : 'Чтобы закрепить, удерживайте булавку'
+        );
+      });
 
       wordEl.appendChild(pinBtn);
     }

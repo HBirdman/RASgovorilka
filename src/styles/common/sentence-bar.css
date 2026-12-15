@@ -77,6 +77,15 @@
   border-radius: 4px;
 }
 
+/* Во время удержания булавки она увеличивается до 300% и должна выходить
+   за границы слов/полоски — временно снимаем обрезку (класс ставит JS) */
+.sentence-bar--pin-holding {
+  overflow: visible;
+}
+.sentence-bar--pin-holding .sentence-words-wrapper {
+  overflow: visible;
+}
+
 /* БАЗОВОЕ СЛОВО (без картинки, только текст) */
 .sentence-word {
   background: var(--surface);

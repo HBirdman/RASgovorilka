@@ -14,8 +14,7 @@ export function renderCategories(
   onSelect,
   onEdit,
   onReorder,
-  onCreated,
-  onLongPress // <-- НОВЫЙ КОЛЛБЭК
+  onCreated
 ) {
   logger.debug('🔄 Rendering Categories');
 
@@ -86,52 +85,8 @@ export function renderCategories(
       el.appendChild(actionsEl);
     }
 
-    // --- ЛОГИКА ДОЛГОГО ТАПА ---
-    if (!editing && onLongPress) {
-      let pressTimer = null;
-      let startX = 0;
-      let startY = 0;
-
-      const startPress = (e) => {
-        if (e.target.closest('.cat-action-btn')) return;
-        const touch = e.touches ? e.touches[0] : e;
-        startX = touch.clientX;
-        startY = touch.clientY;
-
-        pressTimer = setTimeout(() => {
-          pressTimer = null;
-          if (navigator.vibrate) navigator.vibrate(50);
-          onLongPress(cat.id);
-        }, 600);
-      };
-
-      const cancelPress = () => {
-        if (pressTimer) {
-          clearTimeout(pressTimer);
-          pressTimer = null;
-        }
-      };
-
-      const movePress = (e) => {
-        if (!pressTimer) return;
-        const touch = e.touches ? e.touches[0] : e;
-        const dx = touch.clientX - startX;
-        const dy = touch.clientY - startY;
-        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
-          cancelPress();
-        }
-      };
-
-      el.addEventListener('touchstart', startPress, { passive: true });
-      el.addEventListener('touchmove', movePress, { passive: true });
-      el.addEventListener('touchend', cancelPress);
-      el.addEventListener('touchcancel', cancelPress);
-
-      el.addEventListener('mousedown', startPress);
-      el.addEventListener('mousemove', movePress);
-      el.addEventListener('mouseup', cancelPress);
-      el.addEventListener('mouseleave', cancelPress);
-    }
+    // Долгое нажатие по категории отключено (в 1.1.5): раньше оно открывало
+    // редактор карточки вне режима редактирования, что путало пользователя.
 
     el.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -156,8 +111,7 @@ export function renderCategories(
             onSelect,
             onEdit,
             onReorder,
-            onCreated,
-            onLongPress
+            onCreated
           );
         }
       });

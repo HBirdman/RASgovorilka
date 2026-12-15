@@ -1,7 +1,11 @@
 // src/state/actions.js
 import { loadAppData, saveAppData, mutateAppData } from '@storage/appStorage';
 import { getState, setState } from './store';
-import { createDefaultProfile, repairEmptyCategories } from '@config/defaultData';
+import {
+  createDefaultProfile,
+  repairEmptyCategories,
+  addMissingDefaultCategories,
+} from '@config/defaultData';
 import { DEFAULT_GLOBAL_SETTINGS } from '@config/defaultData/defaultSettings';
 import { logger } from '@utils/logger';
 
@@ -18,6 +22,17 @@ export async function loadInitialState() {
       if (fixed > 0) {
         await saveAppData(data);
         logger.info(`Empty categories repaired: ${fixed}`);
+      }
+    }
+
+    // Одноразовое добавление: новые категории по умолчанию («Домашние животные»,
+    // «Птицы») появляются в существующих профилях вместе с карточками из банка.
+    if (!data.defaultCategories115Added) {
+      const addedCats = addMissingDefaultCategories(data);
+      data.defaultCategories115Added = true;
+      if (addedCats > 0) {
+        await saveAppData(data);
+        logger.info(`Default categories added: ${addedCats}`);
       }
     }
 

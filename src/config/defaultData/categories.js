@@ -19,6 +19,18 @@ export const CATEGORIES = [
     wordType: 'noun',
     imagePath: 'cards/dikie_zveri/лев.webp',
   },
+  {
+    id: 'domashnie_zhivotnie',
+    name: 'Домашние животные',
+    wordType: 'noun',
+    imagePath: 'cards/domashnie_zhivotnie/собака.webp',
+  },
+  {
+    id: 'ptici',
+    name: 'Птицы',
+    wordType: 'noun',
+    imagePath: 'cards/ptici/попугай.webp',
+  },
 ];
 
 // Справочник для умного поиска (оставляем без изменений, картинки тут не нужны)
