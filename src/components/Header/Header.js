@@ -6,7 +6,8 @@ import { logger } from '@utils/logger';
 
 // Порог долгого нажатия (мс) для открытия родительских зон.
 // Схема кнопок единая: ОТКРЫТИЕ — только удержанием (с кольцевой анимацией),
-// ЗАКРЫТИЕ — только быстрым тапом (без анимации).
+// ЗАКРЫТИЕ — нажатием по уже открытой зоне: и коротким тапом, и зажатием —
+// при зажатии анимации нет вовсе, закрытие срабатывает при отпускании кнопки.
 const HOLD_OPEN_DELAY = { edit: 800, gear: 500 };
 
 export function createHeader({
@@ -40,11 +41,13 @@ export function createHeader({
   editBtn.appendChild(createIcon('edit', { fallback: '✏️', className: 'edit-fab__icon' }));
 
   // Открытие — удержание с кольцевой анимацией (кольцо-прогресс, звук, вибрация).
-  // visualDelay: при быстром тапе (закрытие) отклик не появляется вовсе —
-  // кольцо не вспыхивает, звук и вибрация не проигрываются.
+  // visualDelay: при быстром тапе отклик не появляется вовсе — кольцо не вспыхивает.
+  // enabled: когда режим уже открыт (карандаш подсвечен), удержание не запускается —
+  // ни кольца, ни звука, ни вибрации; закрытие срабатывает при отпускании кнопки.
   const editHold = attachHoldFeedback(editBtn, {
     delay: HOLD_OPEN_DELAY.edit,
     visualDelay: 150,
+    enabled: () => !editBtn.classList.contains('active'),
     onDone: (e) => {
       e.stopPropagation();
       logger.debug('Edit button long-pressed (open)');
@@ -52,9 +55,9 @@ export function createHeader({
     },
   });
 
-  // Закрытие — тап. «Клик», который браузер присылает после долгого нажатия,
-  // подавляется по флагу wasFired: иначе открытие сразу закрывалось бы
-  // отпуском пальца (даже если палец удерживался дольше порога).
+  // Закрытие — нажатие по открытой зоне (тап или зажатие с отпусканием).
+  // «Клик», который браузер присылает после долгого нажатия-ОТКРЫТИЯ, подавляется
+  // по флагу wasFired: иначе открытие сразу закрывалось бы отпуском пальца.
   // Синтетический клик с клавиатуры (без pointerdown) — считаем открытием.
   let editFromPointer = false;
   editBtn.addEventListener('pointerdown', () => {
@@ -86,9 +89,13 @@ export function createHeader({
     createIcon('general', { fallback: '⚙️', size: 22, className: 'settings-fab__icon' })
   );
 
+  // enabled: когда «Общие настройки» уже открыты (шестерёнка подсвечена),
+  // удержание не запускается — ни кольца, ни звука, ни вибрации; закрытие
+  // срабатывает при отпускании кнопки.
   const gearHold = attachHoldFeedback(settingsBtn, {
     delay: HOLD_OPEN_DELAY.gear,
     visualDelay: 150,
+    enabled: () => !settingsBtn.classList.contains('active'),
     onDone: (e) => {
       e.stopPropagation();
       logger.debug('Gear button long-pressed (open)');

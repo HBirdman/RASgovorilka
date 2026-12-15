@@ -79,11 +79,17 @@ function vibrate(pattern) {
  *                                    тапы остаются совсем без анимации. Кольцо при этом
  *                                    заполняется за оставшееся время (delay - visualDelay)
  *                                    и завершается ровно к моменту срабатывания удержания.
+ * @param {Function} opts.enabled     функция актуальной доступности удержания (по умолчанию —
+ *                                    всегда доступно). Если на момент нажатия возвращает false,
+ *                                    удержание не запускается вовсе: ни отклика, ни срабатывания —
+ *                                    нажатие уходит обычному click. Нужно для кнопок «открыть/закрыть»:
+ *                                    когда зона уже открыта, зажатие не анимируется, а закрытие
+ *                                    срабатывает при отпускании кнопки.
  * @param {Function} opts.onDone      колбэк по завершении долгого нажатия
  * @returns {{ wasFired: () => boolean, cleanup: () => void }}
  *          wasFired() — было ли завершённое долгое нажатие (чтобы подавить click после него)
  */
-export function attachHoldFeedback(element, { delay = 800, threshold = 10, scaleTo = 0.93, ring = true, visualDelay = 0, onDone } = {}) {
+export function attachHoldFeedback(element, { delay = 800, threshold = 10, scaleTo = 0.93, ring = true, visualDelay = 0, enabled = null, onDone } = {}) {
   let timer = null;
   let visualTimer = null;
   let startX = 0;
@@ -122,9 +128,15 @@ export function attachHoldFeedback(element, { delay = 800, threshold = 10, scale
   };
 
   const start = (e) => {
+    // Каждый НОВОЕ нажатие сбрасывает флаг «завершённое удержание»: иначе
+    // устаревший флаг подавил бы click-закрытие сразу после предыдущего
+    // удержания-открытия (даже когда новое нажатие удержание не запускает).
+    fired = false;
+    // Зона уже открыта (enabled() === false): удержание не запускаем — ни кольца,
+    // ни звука, ни срабатывания. Закрытие произойдёт по отпуску кнопки (click).
+    if (enabled && !enabled()) return;
     startX = e.clientX;
     startY = e.clientY;
-    fired = false;
     if (visualDelay > 0) {
       visualTimer = setTimeout(showVisual, visualDelay);
     } else {
