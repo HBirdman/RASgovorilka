@@ -40,12 +40,12 @@
 @import './common/toast.css';
 @import './common/start-screen.css';
 @import './common/icon.css';
-@import './common/data-manager.css';
 @import './common/voice-settings.css';
 
 /* === Режимы === */
 @import './modes/profiles.css';
 @import './modes/settings.css';
+@import './modes/general-screen.css';
 @import './modes/learning/index.css';
 @import './modes/games.css';
 @import './modes/schedule.css';

@@ -14,7 +14,7 @@ const state = {
     fullscreen: false,
     sentenceBarPosition: 'top',
     categoriesShowImages: true,
-    uiSize: 'small',
+    uiSize: 'large',
   },
   activityState: null,
 };

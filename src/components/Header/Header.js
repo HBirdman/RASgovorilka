@@ -49,19 +49,42 @@ export function createHeader({ isEditing = false, onEditToggle, onGeneral, isGen
 
   const settingsBtn = createElement('button', {
     className: 'settings-fab' + (isGeneral ? ' active' : ''),
-    'aria-label': 'Общие настройки (нужен родительский ПИН-код)',
+    'aria-label': 'Общие настройки (родительский ПИН-код; нажатие или удержание)',
     'data-log': 'general-button',
     type: 'button',
   });
   settingsBtn.appendChild(
     createIcon('general', { fallback: '⚙️', size: 22, className: 'settings-fab__icon' })
   );
-  settingsBtn.addEventListener('click', () => {
+
+  // Подавляем «клик», который браузер присылает после долгого тапа
+  let lastGearLongPressAt = 0;
+  settingsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    logger.debug('Gear button clicked');
+    if (Date.now() - lastGearLongPressAt < 500) return;
     if (onGeneral) onGeneral();
+  });
+  // Те же эффекты долгого нажатия, что и у карандаша: кольцо-прогресс,
+  // звук и вибрация. 0.5 с — внутри настроек долгое нажатие выходит из них
+  // (логика выхода в appRenderer.handleGeneral).
+  const gearHold = attachHoldFeedback(settingsBtn, {
+    delay: 500,
+    onDone: (e) => {
+      e.stopPropagation();
+      logger.debug('Gear button long-pressed');
+      lastGearLongPressAt = Date.now();
+      if (onGeneral) onGeneral();
+    },
   });
   parentZone.appendChild(settingsBtn);
 
   header.appendChild(parentZone);
 
-  return { header, modeBarSlot, cleanupEditLongPress: editHold.cleanup };
+  return {
+    header,
+    modeBarSlot,
+    cleanupEditLongPress: editHold.cleanup,
+    cleanupGearLongPress: gearHold.cleanup,
+  };
 }

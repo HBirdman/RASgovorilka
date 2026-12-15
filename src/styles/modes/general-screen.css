@@ -1,0 +1,119 @@
+/* ============================================================
+   КОМПОНЕНТ: «Общие настройки» — единый экран из блоков
+   ОТВЕЧАЕТ ЗА: .gen-screen (прокручиваемая страница), .gen-block
+   (блок-карточка), .gen-row (строка «подпись — контрол»),
+   .gen-seg (сегмент-переключатель), .gen-actions (кнопки),
+   .gen-hint (пояснение).
+   ИЗМЕНЕНИЯ: редизайн экрана общих настроек — вместо плиток-хабов
+   и вложенных модалок один экран с встроенными контролами.
+   ============================================================ */
+
+.gen-screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.gen-block {
+  width: 100%;
+  max-width: 760px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  box-sizing: border-box;
+}
+
+.gen-block__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-strong);
+  margin-bottom: 6px;
+}
+
+.gen-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.gen-block > .gen-row:last-child {
+  border-bottom: none;
+}
+
+.gen-row__label {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.gen-hint {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+  padding: 6px 0 2px;
+}
+
+/* Сегмент-переключатель (размер интерфейса, панель предложения) */
+.gen-seg {
+  display: flex;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.gen-seg__btn {
+  padding: 7px 12px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+  touch-action: manipulation;
+}
+
+.gen-seg__btn + .gen-seg__btn {
+  border-left: 1px solid var(--border);
+}
+
+.gen-seg__btn.active {
+  background: var(--primary);
+  color: var(--text-on-accent);
+}
+
+/* Кнопки блока «Данные» / «О приложении» */
+.gen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+/* Блок «Голос»: слайдеры в одну колонку */
+.gen-block .voice-settings {
+  gap: 10px;
+}
+
+.gen-modes-host {
+  padding-top: 4px;
+}

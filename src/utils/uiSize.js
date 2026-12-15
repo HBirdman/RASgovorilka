@@ -2,7 +2,7 @@
 import { logger } from './logger';
 
 const VALID_SIZES = ['small', 'medium', 'large'];
-const DEFAULT_SIZE = 'small';
+const DEFAULT_SIZE = 'large';
 
 /**
  * Применяет класс ui-* к <html>.

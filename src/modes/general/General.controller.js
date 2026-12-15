@@ -12,6 +12,7 @@ import { applyAutoInflectToAllCards } from '@utils/inflect';
 import { logger } from '@utils/logger';
 import { syncFullscreenState } from '@utils/fullscreen';
 import { applyUISize } from '@utils/uiSize';
+import { checkForUpdate, applyUpdate } from '@services/pwa/updateService';
 
 function updateModeBar() {
   const container = document.querySelector('.mode-bar');
@@ -204,4 +205,36 @@ export function importData() {
     input.remove();
   };
   input.click();
+}
+
+/**
+ * Проверка обновлений PWA (кнопка «Проверить обновление» на экране настроек).
+ * Возможные статусы от updateService.checkForUpdate: update-available /
+ * up-to-date / offline / no-sw / error.
+ */
+export async function checkForAppUpdate() {
+  toast('Проверяем обновления…', 'info', 1500);
+
+  const result = await checkForUpdate();
+  logger.debug('Update check result:', result);
+
+  switch (result.status) {
+    case 'update-available':
+      toast('Обновление найдено. Применяем…', 'success');
+      setTimeout(() => applyUpdate(), 800);
+      break;
+    case 'up-to-date':
+      toast('У вас последняя версия', 'success');
+      break;
+    case 'offline':
+      toast('Нет подключения к интернету', 'error');
+      break;
+    case 'no-sw':
+      toast('Обновление недоступно в этом режиме', 'info');
+      break;
+    case 'error':
+    default:
+      toast('Ошибка при проверке обновлений', 'error');
+      break;
+  }
 }

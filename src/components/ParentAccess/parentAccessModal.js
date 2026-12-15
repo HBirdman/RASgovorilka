@@ -8,6 +8,7 @@ import {
   verifyParentPassword,
   getLockRemainingMs,
 } from '@services/parentAccess/parentAccess';
+import { setParentAuthenticated } from '@state/parentSession';
 
 const MIN_PASSWORD_LENGTH = 4;
 
@@ -241,13 +242,19 @@ export function openUnlockModal({ title = 'Режим редактировани
  * Запрос доступа к режиму редактирования:
  * нет пароля — предлагаем установить (установка даёт допуск);
  * есть пароль — просим ввести.
+ * При успешном проходе открывается «родительская сессия» (см. parentSession):
+ * дальше карандаш и шестерёнка переключаются свободно, без повторного ПИН.
  * @param {Object} [opts]
  * @param {string} [opts.title] - заголовок окна ввода ПИН-кода
  * @returns {Promise<boolean>} true — доступ разрешён
  */
 export async function requestEditAccess(opts = {}) {
+  let allowed;
   if (!hasParentPassword()) {
-    return openSetupPasswordModal();
+    allowed = await openSetupPasswordModal();
+  } else {
+    allowed = await openUnlockModal(opts);
   }
-  return openUnlockModal(opts);
+  if (allowed) setParentAuthenticated(true);
+  return allowed;
 }

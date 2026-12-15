@@ -53,5 +53,5 @@ export const DEFAULT_GLOBAL_SETTINGS = {
   fullscreen: false,
   sentenceBarPosition: 'top',
   categoriesShowImages: true,
-  uiSize: 'small',
+  uiSize: 'large',
 };

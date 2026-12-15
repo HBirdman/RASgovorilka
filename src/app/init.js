@@ -134,7 +134,7 @@ export async function initApp() {
     initKeyboardHandler();
 
     const state = getState();
-    applyUISize(state.globalSettings?.uiSize || 'small');
+    applyUISize(state.globalSettings?.uiSize || 'large');
 
     initFullscreenManager();
 

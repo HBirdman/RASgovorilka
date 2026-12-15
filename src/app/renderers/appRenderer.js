@@ -10,6 +10,7 @@ import {
   createEditToggleHandler,
 } from '@app/handlers/profileHandlers';
 import { requestEditAccess } from '@components/ParentAccess/parentAccessModal';
+import { isParentAuthenticated } from '@state/parentSession';
 import { logger } from '@utils/logger';
 
 /**
@@ -36,15 +37,21 @@ export function renderApp() {
   const handleEditToggle = createEditToggleHandler();
 
   // Кнопка-шестерёнка в шапке: общие настройки под родительским ПИН-кодом.
-  // После ввода ПИН переключаем режим — подписка стора сама перерисует
-  // панель режимов и контент (см. sync.js).
+  // После успешного ввода ПИН открывается «родительская сессия» — дальше
+  // шестерёнка и карандаш переключаются свободно, без повторного ПИН.
+  // Внутри настроек тап или долгое нажатие по шестерёнке выходе из них
+  // (возврат в «Сказать»). После переключения режима подписка стора сама
+  // перерисует панель режимов и контент (см. sync.js).
   const handleGeneral = async () => {
     const state = getState();
-    // Уже в «Общих» — повторный запрос ПИН не нужен
-    if (state.currentMode === 'general') return;
-    // Режим редактирования включён — родитель уже аутентифицирован,
-    // пропускаем без повторного ПИН
-    if (!state.editingMode) {
+
+    // Уже в «Общих» — тап/удержание шестерёнки выходят из настроек
+    if (state.currentMode === 'general') {
+      changeMode('say');
+      return;
+    }
+
+    if (!isParentAuthenticated()) {
       let allowed = false;
       try {
         allowed = await requestEditAccess({ title: 'Общие настройки' });
