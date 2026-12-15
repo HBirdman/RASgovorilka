@@ -2,15 +2,14 @@
 import { createHeader } from '@components/Header/Header';
 import { renderModeBar } from '@components/ModeBar/ModeBar';
 import { createMainArea } from '@components/MainArea/MainArea';
-import { getState } from '@state/store';
+import { getState, setState } from '@state/store';
 import { renderContent } from './contentRenderer';
 import { changeMode } from '@state/modeGuard';
 import { ensureActiveProfile } from '@app/helpers/profileHelpers';
-import {
-  createEditToggleHandler,
-} from '@app/handlers/profileHandlers';
+import { createEditHandlers } from '@app/handlers/profileHandlers';
 import { requestEditAccess } from '@components/ParentAccess/parentAccessModal';
 import { isParentAuthenticated } from '@state/parentSession';
+import { toast } from '@utils/toast';
 import { logger } from '@utils/logger';
 
 /**
@@ -34,40 +33,55 @@ export function renderApp() {
     return;
   }
 
-  const handleEditToggle = createEditToggleHandler();
+  const editHandlers = createEditHandlers();
 
-  // Кнопка-шестерёнка в шапке: общие настройки под родительским ПИН-кодом.
-  // После успешного ввода ПИН открывается «родительская сессия» — дальше
-  // шестерёнка и карандаш переключаются свободно, без повторного ПИН.
-  // Внутри настроек тап или долгое нажатие по шестерёнке выходе из них
-  // (возврат в «Сказать»). После переключения режима подписка стора сама
-  // перерисует панель режимов и контент (см. sync.js).
-  const handleGeneral = async () => {
+  // Кнопка-шестерёнка в шапке: ОТКРЫТИЕ — только удержанием (под родительским
+  // ПИН-кодом), ЗАКРЫТИЕ — только тапом. После успешного ввода ПИН открывается
+  // «родительская сессия»: пока открыты настройки или режим редактирования,
+  // переключение между ними не спрашивает ПИН повторно; когда закрыты оба —
+  // сессия отзывается (см. sync.js) и следующее открытие снова требует ПИН.
+  let awaitingGeneralAccess = false;
+  const handleGeneralOpen = async () => {
     const state = getState();
-
-    // Уже в «Общих» — тап/удержание шестерёнки выходят из настроек
-    if (state.currentMode === 'general') {
-      changeMode('say');
-      return;
-    }
+    // Уже открыты — закрытие выполняется тапом, удержание игнорируем
+    if (state.currentMode === 'general') return;
 
     if (!isParentAuthenticated()) {
+      if (awaitingGeneralAccess) return;
+      awaitingGeneralAccess = true;
       let allowed = false;
       try {
         allowed = await requestEditAccess({ title: 'Общие настройки' });
       } catch (e) {
         logger.error('parentAccess request error:', e);
+      } finally {
+        awaitingGeneralAccess = false;
       }
       if (!allowed) return;
     }
-    changeMode('general');
+    // Намеренно через setState (не changeMode): родителя с ПИН-доступом
+    // не должна блокировать закреплённая булавкой категория.
+    setState({ currentMode: 'general' });
+  };
+
+  const handleGeneralTap = () => {
+    const state = getState();
+    if (state.currentMode !== 'general') {
+      toast('Удерживайте кнопку, чтобы открыть общие настройки');
+      return;
+    }
+    // Выход из настроек. Если режим редактирования тоже закрыт, сессия
+    // отзовётся подпиской стора (sync.js) — следующий вход снова по ПИН.
+    setState({ currentMode: 'say' });
   };
 
   const { header, modeBarSlot } = createHeader({
     isEditing: state.editingMode,
     isGeneral: state.currentMode === 'general',
-    onEditToggle: handleEditToggle,
-    onGeneral: handleGeneral,
+    onEditOpen: editHandlers.open,
+    onEditTap: editHandlers.tap,
+    onGeneralOpen: handleGeneralOpen,
+    onGeneralTap: handleGeneralTap,
   });
   app.appendChild(header);
 

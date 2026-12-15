@@ -7,27 +7,29 @@ import { toast } from '@utils/toast';
 import { logger } from '@utils/logger';
 
 /**
- * Создаёт обработчик долгого тапа по кнопке режима редактирования в шапке:
- * переключает режим редактирования, НЕ выходя из текущего режима
- * (карточки и профили редактируются прямо в текущем режиме).
- * Исключение — режим «Общие настройки»: там карандаш сразу выводит
- * на страницу «Сказать» во включённом режиме редактирования.
- * Вход в режим защищён родительским ПИН-кодом (3 неверные попытки → кулдаун
- * 1 минута). После успешного ввода открывается «родительская сессия»:
- * карандаш и шестерёнка переключаются свободно, без повторного ПИН.
- * @returns {Function}
+ * Обработчики кнопки режима редактирования (карандаш) в шапке:
+ * - open() — удержание: включить режим редактирования. Вход защищён
+ *   родительским ПИН-кодом (3 неверные попытки → кулдаун 1 минута),
+ *   если родительская сессия ещё не открыта. Внутри «Общих настроек»
+ *   карандаш переключается на страницу «Сказать» с включённым режимом
+ *   редактирования — ПИН не повторяется (родитель уже аутентифицирован).
+ * - tap() — нажатие: выключить режим редактирования (закрытие).
+ * Сессия отзывается, когда закрыты И настройки, И редактирование
+ * (см. подписку стора в sync.js), поэтому следующее открытие снова
+ * запрашивает ПИН-код.
+ * @returns {{ open: Function, tap: Function }}
  */
-export function createEditToggleHandler() {
+export function createEditHandlers() {
   // Защита от повторных долго-тапов, пока висит запрос пароля
   let awaitingAccess = false;
 
-  return async function handleEditToggle() {
+  const open = async () => {
     const state = getState();
 
     // Внутри «Общих настроек» карандаш выходит из настроек:
     // сразу на страницу «Сказать» во включённом режиме редактирования.
-    // Родитель уже аутентифицирован (в настройки он попал по ПИН),
-    // поэтому запрос ПИН не повторяем.
+    // setState намеренно обходит защиту закреплённой категории:
+    // у родителя есть доступ по ПИН-коду.
     if (state.currentMode === 'general') {
       setState({ currentMode: 'say', editingMode: true });
       toast('Режим редактирования включён');
@@ -35,33 +37,41 @@ export function createEditToggleHandler() {
       return;
     }
 
-    if (!state.editingMode) {
-      if (!isParentAuthenticated()) {
-        if (awaitingAccess) return;
-        awaitingAccess = true;
-        let allowed = false;
-        try {
-          allowed = await requestEditAccess();
-        } catch (e) {
-          logger.error('parentAccess request error:', e);
-        } finally {
-          awaitingAccess = false;
-        }
-        if (!allowed) {
-          logger.info('Editing mode access denied');
-          return;
-        }
-      }
+    // Уже включён — закрытие выполняется тапом, удержание игнорируем
+    if (state.editingMode) return;
 
-      setState({ editingMode: true });
-      toast('Режим редактирования включён');
-      renderApp();
-      return;
+    if (!isParentAuthenticated()) {
+      if (awaitingAccess) return;
+      awaitingAccess = true;
+      let allowed = false;
+      try {
+        allowed = await requestEditAccess();
+      } catch (e) {
+        logger.error('parentAccess request error:', e);
+      } finally {
+        awaitingAccess = false;
+      }
+      if (!allowed) {
+        logger.info('Editing mode access denied');
+        return;
+      }
     }
 
-    // Режим редактирования уже включён — долгое нажатие выключает его
+    setState({ editingMode: true });
+    toast('Режим редактирования включён');
+    renderApp();
+  };
+
+  const tap = () => {
+    const state = getState();
+    if (!state.editingMode) {
+      toast('Удерживайте кнопку, чтобы включить режим редактирования');
+      return;
+    }
     setState({ editingMode: false });
     toast('Режим редактирования выключен');
     renderApp();
   };
+
+  return { open, tap };
 }

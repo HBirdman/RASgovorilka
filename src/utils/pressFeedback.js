@@ -69,16 +69,23 @@ function vibrate(pattern) {
  *
  * @param {HTMLElement} element элемент для удержания
  * @param {Object} opts
- * @param {number}   opts.delay     длительность удержания в мс (по умолчанию 800)
- * @param {number}   opts.threshold макс. смещение пальца в px, чтобы отменить (по умолчанию 10)
- * @param {number}   opts.scaleTo   масштаб кнопки при удержании (по умолчанию 0.93)
- * @param {boolean}  opts.ring      показывать кольцо-прогресс (по умолчанию true)
- * @param {Function} opts.onDone    колбэк по завершении долгого нажатия
+ * @param {number}   opts.delay       длительность удержания в мс (по умолчанию 800)
+ * @param {number}   opts.threshold   макс. смещение пальца в px, чтобы отменить (по умолчанию 10)
+ * @param {number}   opts.scaleTo     масштаб кнопки при удержании (по умолчанию 0.93)
+ * @param {boolean}  opts.ring        показывать кольцо-прогресс (по умолчанию true)
+ * @param {number}   opts.visualDelay задержка перед появлением отклика (звук/вибрация/
+ *                                    кольцо) в мс (по умолчанию 0 — сразу). Если палец
+ *                                    отпущен раньше, отклик не появляется вовсе: быстрые
+ *                                    тапы остаются совсем без анимации. Кольцо при этом
+ *                                    заполняется за оставшееся время (delay - visualDelay)
+ *                                    и завершается ровно к моменту срабатывания удержания.
+ * @param {Function} opts.onDone      колбэк по завершении долгого нажатия
  * @returns {{ wasFired: () => boolean, cleanup: () => void }}
  *          wasFired() — было ли завершённое долгое нажатие (чтобы подавить click после него)
  */
-export function attachHoldFeedback(element, { delay = 800, threshold = 10, scaleTo = 0.93, ring = true, onDone } = {}) {
+export function attachHoldFeedback(element, { delay = 800, threshold = 10, scaleTo = 0.93, ring = true, visualDelay = 0, onDone } = {}) {
   let timer = null;
+  let visualTimer = null;
   let startX = 0;
   let startY = 0;
   let fired = false;
@@ -96,11 +103,11 @@ export function attachHoldFeedback(element, { delay = 800, threshold = 10, scale
     element.classList.remove('lp-ring-on');
   };
 
-  const start = (e) => {
-    startX = e.clientX;
-    startY = e.clientY;
-    fired = false;
-    element.style.setProperty('--lp-duration', `${delay}ms`);
+  // Появление отклика: звук + вибрация + кольцо. При visualDelay > 0 кольцо
+  // анимируется за оставшееся до срабатывания время, чтобы заполниться ровно к onDone.
+  const showVisual = () => {
+    visualTimer = null;
+    element.style.setProperty('--lp-duration', `${Math.max(delay - visualDelay, 60)}ms`);
     element.style.setProperty('--lp-scale', String(scaleTo));
     if (ring) {
       // Кольцо-прогресс больше кнопки на 60% — выходит за её границы
@@ -112,6 +119,17 @@ export function attachHoldFeedback(element, { delay = 800, threshold = 10, scale
     element.classList.add('is-holding');
     playHoldStart();
     vibrate(20);
+  };
+
+  const start = (e) => {
+    startX = e.clientX;
+    startY = e.clientY;
+    fired = false;
+    if (visualDelay > 0) {
+      visualTimer = setTimeout(showVisual, visualDelay);
+    } else {
+      showVisual();
+    }
     timer = setTimeout(() => {
       timer = null;
       fired = true;
@@ -126,6 +144,10 @@ export function attachHoldFeedback(element, { delay = 800, threshold = 10, scale
     if (timer) {
       clearTimeout(timer);
       timer = null;
+    }
+    if (visualTimer) {
+      clearTimeout(visualTimer);
+      visualTimer = null;
     }
     stopVisual();
   };

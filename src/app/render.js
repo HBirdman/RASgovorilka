@@ -6,7 +6,7 @@ export { renderContent } from './renderers/contentRenderer';
 
 // Если нужны обработчики для тестирования или для других модулей
 export {
-  createEditToggleHandler,
+  createEditHandlers,
 } from './handlers/profileHandlers';
 export {
   getProfileIcon,

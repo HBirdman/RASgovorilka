@@ -2,10 +2,21 @@
 import { createElement } from '@utils/dom';
 import { attachHoldFeedback } from '@utils/pressFeedback';
 import { createIcon } from '@utils/icon';
-import { toast } from '@utils/toast';
 import { logger } from '@utils/logger';
 
-export function createHeader({ isEditing = false, onEditToggle, onGeneral, isGeneral = false }) {
+// Порог долгого нажатия (мс) для открытия родительских зон.
+// Схема кнопок единая: ОТКРЫТИЕ — только удержанием (с кольцевой анимацией),
+// ЗАКРЫТИЕ — только быстрым тапом (без анимации).
+const HOLD_OPEN_DELAY = { edit: 800, gear: 500 };
+
+export function createHeader({
+  isEditing = false,
+  isGeneral = false,
+  onEditOpen,
+  onEditTap,
+  onGeneralOpen,
+  onGeneralTap,
+}) {
   const header = createElement('header', { className: 'app-header' });
 
   const backBtn = createElement('button', { className: 'back-btn hidden' }, '←');
@@ -14,42 +25,60 @@ export function createHeader({ isEditing = false, onEditToggle, onGeneral, isGen
   const modeBarSlot = createElement('div', { className: 'mode-bar' });
   header.appendChild(modeBarSlot);
 
-  // --- Кнопка режима редактирования (справа, долгий тап) ---
+  // --- «Родительская зона»: карандаш (режим редактирования) + шестерёнка
+  // (общие настройки). Единая подложка визуально отделяет их от кнопок режимов.
+  const parentZone = createElement('div', { className: 'header-parent-zone' });
+
+  // --- Кнопка режима редактирования (карандаш) ---
   const editBtn = createElement('button', {
     className: 'edit-fab',
-    'aria-label': 'Режим редактирования (удерживать)',
+    'aria-label': 'Режим редактирования (открыть — удержание, закрыть — нажатие)',
     'data-log': 'edit-button',
     type: 'button',
   });
   if (isEditing) editBtn.classList.add('active');
   editBtn.appendChild(createIcon('edit', { fallback: '✏️', className: 'edit-fab__icon' }));
 
-  // Подавляем «клик», который браузер присылает после долгого тапа
-  let lastEditLongPressAt = 0;
-  editBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    logger.debug('Edit button short-pressed');
-    if (Date.now() - lastEditLongPressAt < 500) return;
-    toast('Удерживайте кнопку, чтобы включить/выключить режим редактирования');
-  });
+  // Открытие — удержание с кольцевой анимацией (кольцо-прогресс, звук, вибрация).
+  // visualDelay: при быстром тапе (закрытие) отклик не появляется вовсе —
+  // кольцо не вспыхивает, звук и вибрация не проигрываются.
   const editHold = attachHoldFeedback(editBtn, {
-    delay: 800,
+    delay: HOLD_OPEN_DELAY.edit,
+    visualDelay: 150,
     onDone: (e) => {
       e.stopPropagation();
-      logger.debug('Edit button long-pressed');
-      lastEditLongPressAt = Date.now();
-      if (onEditToggle) onEditToggle();
+      logger.debug('Edit button long-pressed (open)');
+      if (onEditOpen) onEditOpen();
     },
   });
 
-  // --- «Родительская зона»: карандаш (режим редактирования) + шестерёнка
-  // (общие настройки). Единая подложка визуально отделяет их от кнопок режимов.
-  const parentZone = createElement('div', { className: 'header-parent-zone' });
+  // Закрытие — тап. «Клик», который браузер присылает после долгого нажатия,
+  // подавляется по флагу wasFired: иначе открытие сразу закрывалось бы
+  // отпуском пальца (даже если палец удерживался дольше порога).
+  // Синтетический клик с клавиатуры (без pointerdown) — считаем открытием.
+  let editFromPointer = false;
+  editBtn.addEventListener('pointerdown', () => {
+    editFromPointer = true;
+  });
+  editBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (editFromPointer) {
+      editFromPointer = false;
+      if (editHold.wasFired()) return;
+      logger.debug('Edit button tapped (close)');
+      if (onEditTap) onEditTap();
+    } else {
+      logger.debug('Edit button keyboard-activated (open)');
+      if (onEditOpen) onEditOpen();
+    }
+  });
   parentZone.appendChild(editBtn);
 
+  // --- Кнопка общих настроек (шестерёнка) ---
   const settingsBtn = createElement('button', {
     className: 'settings-fab' + (isGeneral ? ' active' : ''),
-    'aria-label': 'Общие настройки (родительский ПИН-код; нажатие или удержание)',
+    'aria-label':
+      'Общие настройки (родительский ПИН-код; открыть — удержание, закрыть — нажатие)',
     'data-log': 'general-button',
     type: 'button',
   });
@@ -57,25 +86,30 @@ export function createHeader({ isEditing = false, onEditToggle, onGeneral, isGen
     createIcon('general', { fallback: '⚙️', size: 22, className: 'settings-fab__icon' })
   );
 
-  // Подавляем «клик», который браузер присылает после долгого тапа
-  let lastGearLongPressAt = 0;
-  settingsBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    logger.debug('Gear button clicked');
-    if (Date.now() - lastGearLongPressAt < 500) return;
-    if (onGeneral) onGeneral();
-  });
-  // Те же эффекты долгого нажатия, что и у карандаша: кольцо-прогресс,
-  // звук и вибрация. 0.5 с — внутри настроек долгое нажатие выходит из них
-  // (логика выхода в appRenderer.handleGeneral).
   const gearHold = attachHoldFeedback(settingsBtn, {
-    delay: 500,
+    delay: HOLD_OPEN_DELAY.gear,
+    visualDelay: 150,
     onDone: (e) => {
       e.stopPropagation();
-      logger.debug('Gear button long-pressed');
-      lastGearLongPressAt = Date.now();
-      if (onGeneral) onGeneral();
+      logger.debug('Gear button long-pressed (open)');
+      if (onGeneralOpen) onGeneralOpen();
     },
+  });
+  let gearFromPointer = false;
+  settingsBtn.addEventListener('pointerdown', () => {
+    gearFromPointer = true;
+  });
+  settingsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (gearFromPointer) {
+      gearFromPointer = false;
+      if (gearHold.wasFired()) return;
+      logger.debug('Gear button tapped (close)');
+      if (onGeneralTap) onGeneralTap();
+    } else {
+      logger.debug('Gear button keyboard-activated (open)');
+      if (onGeneralOpen) onGeneralOpen();
+    }
   });
   parentZone.appendChild(settingsBtn);
 

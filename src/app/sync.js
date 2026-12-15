@@ -5,6 +5,7 @@ import { renderContent } from './render';
 import { renderProfileIcon } from '@utils/profileIcon';
 import { getActiveProfile } from '@state/actions';
 import { changeMode } from '@state/modeGuard';
+import { setParentAuthenticated } from '@state/parentSession';
 import { logger } from '@utils/logger';
 
 let modeBarSlot = null;
@@ -39,17 +40,34 @@ export function subscribeToStore() {
       }
     }
 
-    // Обновление иконки профиля в шапке
+    // Отзыв «родительской сессии»: когда закрыты И «Общие настройки», И режим
+    // редактирования, доступ отзывается — следующее открытие снова запрашивает
+    // ПИН-код (детское устройство может достаться ребёнку). Пока открыт хоть
+    // один из них, переключение между настройками и редактированием не
+    // спрашивает ПИН повторно.
+    if (
+      (changed.currentMode !== undefined || changed.editingMode !== undefined) &&
+      newState.currentMode !== 'general' &&
+      !newState.editingMode
+    ) {
+      setParentAuthenticated(false);
+    }
+
+    // Обновление иконки профиля в шапке. Зелёный фон режима редактирования
+    // не должен просвечивать в «Общих настройках»: экран настроек всегда
+    // на светлом фоне, независимо от того, был ли открыт режим редактирования.
     if (
       changed.editingMode !== undefined ||
+      changed.currentMode !== undefined ||
       changed.currentProfileId !== undefined ||
       changed.profiles !== undefined
     ) {
-      document.body.classList.toggle('editing-mode', newState.editingMode);
+      const showEditing = newState.editingMode && newState.currentMode !== 'general';
+      document.body.classList.toggle('editing-mode', showEditing);
       const profileBtn = document.querySelector('.profile-fab');
       if (profileBtn) {
         renderProfileIcon(profileBtn, getActiveProfile(), {
-          isEditing: newState.editingMode,
+          isEditing: showEditing,
         });
       }
     }
